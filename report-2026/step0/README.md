@@ -19,8 +19,9 @@ The instruments are ILL_H22, PSI_DMC, Test_SX (all six `%Test` cases), Tomograph
 
 ## Procedure
 
-1. **Get a GPU node** with NVIDIA HPC SDK, and put `nvc` on PATH (e.g. `module load nvhpc`). An interactive
-   allocation is easiest. On a batch system, wrap steps 3–5 in your site's job script.
+1. **Get a GPU node** with NVIDIA HPC SDK. **Don't load it yet**: McStas does not build while `nvc` is loaded, but
+   the code generator built with the conda compilers works fine once NVHPC is loaded afterwards. An interactive
+   allocation is easiest. On a batch system, run setup on its own, then wrap steps 4–5 in your site's job script.
 2. **Get the scripts:**
    ```bash
    git clone https://github.com/mccode-dev/Helmholtz2025.git
@@ -28,12 +29,18 @@ The instruments are ILL_H22, PSI_DMC, Test_SX (all six `%Test` cases), Tomograph
    ```bash
    cd Helmholtz2025/report-2026/step0
    ```
-3. **Set up, once (about 15 min).** This creates the micromamba/conda env `mccode-step0` from conda-forge McStas. It
-   then clones McCode at `8fdd1c191`, applies `kbreak.patch`, and builds and installs McStas into the env with
-   `devel/bin/mccode-build-conda`.
+3. **Set up, once (about 15 min).** This creates the micromamba/conda env `mccode-step0` from conda-forge McStas.
+   It then gets McCode at `8fdd1c191` into `step0-work/McCode`, applies `kbreak.patch`, and builds and installs McStas
+   into the env with `devel/bin/mccode-build-conda`. It stops if `nvc` is on PATH.
+
+   Where McCode comes from: if a McCode checkout sits next to Helmholtz2025 (`../../../McCode`, or set
+   `MCCODE_SRC`), setup adds a detached `git worktree` of it. Your checkout's branch and files are not touched, and it
+   fetches only if the commit is missing. Otherwise setup clones from GitHub. Afterwards, `git worktree remove`
+   removes the worktree.
    ```bash
    ./step0.sh setup
    ```
+   Then load NVHPC (e.g. `module load nvhpc`). `run` stops if `nvc` is missing.
 4. **Quick pass first, to see the run times.** A run may print `run failed` for one case; the others continue.
    ```bash
    SCALE=0.01 REPS=1 ./step0.sh run
@@ -62,7 +69,7 @@ The instruments are ILL_H22, PSI_DMC, Test_SX (all six `%Test` cases), Tomograph
 - `SEED`: RNG seed.
 - `SCALE`: factor on every ncount.
 - `CASES`: instrument list.
-- `MCCODE_REF`: McCode commit to build.
+- `MCCODE_REF`: McCode commit to build. `MCCODE_SRC`: local McCode checkout.
 - `OPENACC=`: a CPU dry run, without a GPU. In that case modes c and d fall back to the default loop.
 
 ## Reading the result

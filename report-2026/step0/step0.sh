@@ -5,7 +5,8 @@
 #   ./step0.sh run       compile each mode, run every case REPS times -> results.csv
 #   ./step0.sh summary   best time per case and mode, speedup vs mode a
 #
-# Needs: Linux with an NVIDIA GPU, NVHPC (nvc) on PATH, micromamba (or conda).
+# Needs: Linux with an NVIDIA GPU, micromamba (or conda), NVHPC (nvc).
+# Run setup WITHOUT NVHPC loaded (McStas does not build with nvc loaded), then load NVHPC for run.
 # Settings below can be overridden from the environment, e.g. SCALE=0.01 ./step0.sh run
 set -euo pipefail
 
@@ -13,6 +14,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 WORK=${WORK:-$PWD/step0-work}        # everything is written here
 ENVNAME=${ENVNAME:-mccode-step0}
 MCCODE_REF=${MCCODE_REF:-8fdd1c191}  # main the recipe was written against
+MCCODE_SRC=${MCCODE_SRC:-$HERE/../../../McCode}  # local McCode next to Helmholtz2025, if any
 SEED=${SEED:-1000}
 REPS=${REPS:-3}
 GL=${GL:-1e6}                        # --gpu_innerloop for modes b, c, d*
@@ -36,16 +38,22 @@ activate() {
   if command -v micromamba >/dev/null; then eval "$(micromamba shell hook -s bash)"; micromamba activate "$ENVNAME"
   else eval "$(conda shell.bash hook)"; conda activate "$ENVNAME"; fi
   export MCSTAS=$CONDA_PREFIX/share/mcstas/resources
-  command -v nvc >/dev/null || die "nvc not on PATH (load NVHPC first)"
   command -v mcrun >/dev/null || die "mcrun not in env $ENVNAME (run setup)"
 }
 
 setup() {
   mkdir -p "$WORK"
+  ! command -v nvc >/dev/null || die "nvc is on PATH: run setup before loading NVHPC (e.g. module unload nvhpc)"
   mm create -y -n "$ENVNAME" -c conda-forge mcstas cmake flex bison compilers ncrystal mcpl gsl
   activate
   if [ ! -d "$WORK/McCode" ]; then
-    git clone https://github.com/mccode-dev/McCode.git "$WORK/McCode"
+    if git -C "$MCCODE_SRC" rev-parse --git-dir >/dev/null 2>&1; then
+      # worktree of the local checkout: its own branch and files stay untouched
+      git -C "$MCCODE_SRC" cat-file -e "$MCCODE_REF^{commit}" 2>/dev/null || git -C "$MCCODE_SRC" fetch origin
+      git -C "$MCCODE_SRC" worktree add --detach "$WORK/McCode" "$MCCODE_REF"
+    else
+      git clone https://github.com/mccode-dev/McCode.git "$WORK/McCode"
+    fi
   fi
   cd "$WORK/McCode"
   git checkout -q "$MCCODE_REF"
@@ -72,8 +80,9 @@ modes() {
 
 run() {
   activate
+  command -v nvc >/dev/null || [ -z "$OPENACC" ] || die "nvc not on PATH: load NVHPC before run"
   mkdir -p "$WORK/runs"; cd "$WORK/runs"
-  nvidia-smi -L > gpu.txt; nvc --version | head -2 >> gpu.txt; mcrun --version >> gpu.txt 2>&1 || true
+  { nvidia-smi -L; nvc --version | head -2; } > gpu.txt 2>&1 || true; mcrun --version >> gpu.txt 2>&1 || true
   [ -f results.csv ] || echo "instr,case,mode,gpu_innerloop,ncount,rep,seconds,test_monitor" > results.csv
   echo "$CASES" | while read -r rel n; do
     name=$(basename "$rel")
