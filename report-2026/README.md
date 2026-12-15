@@ -23,7 +23,7 @@ That loop keeps JUMP, GROUP, WHEN and SPLIT, and is designed to give each ray th
 | On `main` today | none of it |
 
 Contents: [Timeline](#timeline) · [Branches](#what-each-branch-holds) · [The results build](#the-results-build) ·
-[What worked](#what-worked-and-what-didnt) · [Recipe](#recipe-a-third-trace-loop--dmultikerneln) ·
+[What worked](#what-worked-and-what-didnt) · [Recipe](RECIPE.md) ·
 [Open questions](#open-questions) · [All commits](#all-commits)
 
 ## Timeline
@@ -72,23 +72,25 @@ gantt
 
 HH25 = Helmholtz-hackathon-2025, hk25 = hackathon25.
 
-How the branches connect: `Helmholtz-hackathon-2025` → `…-limit-device2host-transfers` (back in via
-mccode-dev/McCode#1932) and `…-sao` (#1934 in, #1936 out) → `hackathon25-multiparticle_trace` →
-`hackathon25-replicas`. Branched straight off the integration branch: `…-simple-speedup`, `…-replicas`,
-`…-post-count-comp-rands`.
+How the branches connect: [`Helmholtz-hackathon-2025`](https://github.com/mccode-dev/McCode/tree/Helmholtz-hackathon-2025) → [`Helmholtz-hackathon-2025-limit-device2host-transfers`](https://github.com/mccode-dev/McCode/tree/Helmholtz-hackathon-2025-limit-device2host-transfers)
+(back in via [#1932](https://github.com/mccode-dev/McCode/pull/1932)) and [`Helmholtz-hackathon-2025-sao`](https://github.com/mccode-dev/McCode/tree/Helmholtz-hackathon-2025-sao)
+([#1934](https://github.com/mccode-dev/McCode/pull/1934) in, [#1936](https://github.com/mccode-dev/McCode/pull/1936) out) →
+[`hackathon25-multiparticle_trace`](https://github.com/mccode-dev/McCode/tree/hackathon25-multiparticle_trace) → [`hackathon25-replicas`](https://github.com/mccode-dev/McCode/tree/hackathon25-replicas). Branched straight off the integration branch:
+[`Helmholtz-hackathon-2025-simple-speedup`](https://github.com/mccode-dev/McCode/tree/Helmholtz-hackathon-2025-simple-speedup), [`Helmholtz-hackathon-2025-replicas`](https://github.com/mccode-dev/McCode/tree/Helmholtz-hackathon-2025-replicas),
+[`Helmholtz-hackathon-2025-post-count-comp-rands`](https://github.com/mccode-dev/McCode/tree/Helmholtz-hackathon-2025-post-count-comp-rands).
 
 ## What each branch holds
 
 | Branch | When, who | What it tried | Outcome |
 |---|---|---|---|
-| `Helmholtz-hackathon-2025` | synced from main 18 Mar; work 1–17 Apr · Peter, Tobias | Integration branch. MULTIKERNEL prototype (one kernel per component), nvtx ranges, `--multikernel` in mcrun (#1918, #1922). Tobias: Res_monitor/cov-lib race fixes and event output (#1929, #1933, #1937). Last commit makes `gpu_innerloop` usable on CPU. | Prototype. MULTIKERNEL was used for profiling only, with no timings recorded. |
-| `…-limit-device2host-transfers` | 4–9 Apr · Peter | `NO_TRANSFORM_CHECKS` define; `acc update host` only for components named `*onitor`; skip copy-back of the instrument struct; MCPL_output fix. | No measurable difference (day 4: ILL_H5 1m58.8s vs 1m59.0s). Merged into the integration branch (#1932). |
-| `…-sao` | 9–10 Apr · Mads, Emmanuel | Array-of-structs → struct-of-arrays in the code generator and runtime (`_class_particle_soa`, `soa_index`); RNG functions rewritten; mcMagnet removed; SPLIT suppressed. | Built and ran; on its own slightly slower (day 4). Merged into multiparticle_trace (#1936). |
-| `hackathon25-multiparticle_trace` | 10–16 Apr · Mads, Peter | One parallel loop per component over the batch, then every 10, then every 3 components; per-ray while loop, JUMP and GROUP disabled. Peter made Monitor_nD, Guide_gravity, MCPL and Single_crystal (OFF removed) run on SoA, and set up the `JSCtest` example category. | **The results build** (`5429f2dd0`). |
-| `hackathon25-replicas` | 11 Apr · José | `replicate()` to replace `sort_absorb_last` in FUNNEL: fill an absorbed neighbour with a copy at half weight, keeping its own randstate. | Does not compile as committed (`particles[i + 1] = particles[]`). Superseded by the next row. |
-| `…-simple-speedup` | 11–13 Apr · Mads, Peter | Off `main`, not the SoA branch. Uses the array-of-structs layout, with one particle buffer per batch and `raytrace()` wrapping one parallel loop over the batch, so JUMP and SPLIT still work. The commit message notes it could be cut into kernels wherever no JUMP or SPLIT crosses. | No numbers. This is the start of the post-hackathon "sketch algorithm" in the conclusions note, and the stepping stone to the recipe below. |
-| `…-replicas` | 16–17 Apr · Peter | José's replica idea ported to the array-of-structs layout on the integration branch, in several variants (every other index, both ways, plain copy with randstate restore). | Numerical discrepancy on BNL_H8; dropped. |
-| `…-post-count-comp-rands` | 18–21 Apr · Peter | Counts random-number calls per component (McStas and McXtrace). | Diagnostic only. In PSI_DMC only the source draws random numbers. |
+| [`Helmholtz-hackathon-2025`](https://github.com/mccode-dev/McCode/tree/Helmholtz-hackathon-2025) | synced from main 18 Mar; work 1–17 Apr · Peter, Tobias | Integration branch. MULTIKERNEL prototype (one kernel per component), nvtx ranges, `--multikernel` in mcrun ([#1918](https://github.com/mccode-dev/McCode/pull/1918), [#1922](https://github.com/mccode-dev/McCode/pull/1922)). Tobias: Res_monitor/cov-lib race fixes and event output ([#1929](https://github.com/mccode-dev/McCode/pull/1929), [#1933](https://github.com/mccode-dev/McCode/pull/1933), [#1937](https://github.com/mccode-dev/McCode/pull/1937)). Last commit makes `gpu_innerloop` usable on CPU. | Prototype. MULTIKERNEL was used for profiling only, with no timings recorded. |
+| [`Helmholtz-hackathon-2025-limit-device2host-transfers`](https://github.com/mccode-dev/McCode/tree/Helmholtz-hackathon-2025-limit-device2host-transfers) | 4–9 Apr · Peter | `NO_TRANSFORM_CHECKS` define; `acc update host` only for components named `*onitor`; skip copy-back of the instrument struct; MCPL_output fix. | No measurable difference (day 4: ILL_H5 1m58.8s vs 1m59.0s). Merged into the integration branch ([#1932](https://github.com/mccode-dev/McCode/pull/1932)). |
+| [`Helmholtz-hackathon-2025-sao`](https://github.com/mccode-dev/McCode/tree/Helmholtz-hackathon-2025-sao) | 9–10 Apr · Mads, Emmanuel | Array-of-structs → struct-of-arrays in the code generator and runtime (`_class_particle_soa`, `soa_index`); RNG functions rewritten; mcMagnet removed; SPLIT suppressed. | Built and ran; on its own slightly slower (day 4). Merged into multiparticle_trace ([#1936](https://github.com/mccode-dev/McCode/pull/1936)). |
+| [`hackathon25-multiparticle_trace`](https://github.com/mccode-dev/McCode/tree/hackathon25-multiparticle_trace) | 10–16 Apr · Mads, Peter | One parallel loop per component over the batch, then every 10, then every 3 components; per-ray while loop, JUMP and GROUP disabled. Peter made Monitor_nD, Guide_gravity, MCPL and Single_crystal (OFF removed) run on SoA, and set up the `JSCtest` example category. | **The results build** ([`5429f2dd0`](https://github.com/mccode-dev/McCode/commit/5429f2dd0)). |
+| [`hackathon25-replicas`](https://github.com/mccode-dev/McCode/tree/hackathon25-replicas) | 11 Apr · José | `replicate()` to replace `sort_absorb_last` in FUNNEL: fill an absorbed neighbour with a copy at half weight, keeping its own randstate. | Does not compile as committed (`particles[i + 1] = particles[]`). Superseded by the next row. |
+| [`Helmholtz-hackathon-2025-simple-speedup`](https://github.com/mccode-dev/McCode/tree/Helmholtz-hackathon-2025-simple-speedup) | 11–13 Apr · Mads, Peter | Off `main`, not the SoA branch. Uses the array-of-structs layout, with one particle buffer per batch and `raytrace()` wrapping one parallel loop over the batch, so JUMP and SPLIT still work. The commit message notes it could be cut into kernels wherever no JUMP or SPLIT crosses. | No numbers. This is the start of the post-hackathon "sketch algorithm" in the conclusions note, and the stepping stone to the recipe below. |
+| [`Helmholtz-hackathon-2025-replicas`](https://github.com/mccode-dev/McCode/tree/Helmholtz-hackathon-2025-replicas) | 16–17 Apr · Peter | José's replica idea ported to the array-of-structs layout on the integration branch, in several variants (every other index, both ways, plain copy with randstate restore). | Numerical discrepancy on BNL_H8; dropped. |
+| [`Helmholtz-hackathon-2025-post-count-comp-rands`](https://github.com/mccode-dev/McCode/tree/Helmholtz-hackathon-2025-post-count-comp-rands) | 18–21 Apr · Peter | Counts random-number calls per component (McStas and McXtrace). | Diagnostic only. In PSI_DMC only the source draws random numbers. |
 
 ## The results build
 
@@ -99,18 +101,18 @@ mccode-dev/McCode#1932) and `…-sao` (#1934 in, #1936 out) → `hackathon25-mul
   ILL_H22, PSI_DMC, Test_SX, Tomography, mini and templateNMX.
 - Test_SX at that commit has six `%Example` lines, which gives the table rows Test_SX, Test_SX_2 … _6.
 - [`speedups.pdf`](../presentations/day5/speedups.pdf) was added at 08:30 on 12 Apr. The branch has no commits in
-  between, and the code at its tip is the same as at `5429f2dd0`. The last commit, `dbf461ef9`, only moves the
+  between, and the code at its tip is the same as at [`5429f2dd0`](https://github.com/mccode-dev/McCode/commit/5429f2dd0). The last commit, [`dbf461ef9`](https://github.com/mccode-dev/McCode/commit/dbf461ef9), only moves the
   folders back.
 - The final slide shows a BNL_H8 profile with many small kernels, which only this branch produces.
-  `simple-speedup` uses a single kernel, and `hackathon25-replicas` branched before `5429f2dd0`.
+  `simple-speedup` uses a single kernel, and `hackathon25-replicas` branched before [`5429f2dd0`](https://github.com/mccode-dev/McCode/commit/5429f2dd0).
 
 ### Switched off in that build (`mcstas/src/cogen.c.in`)
 
 - `keep_while = 0`: no `while(!ABSORBED)` loop, so each ray made a single pass and no JUMP back was possible
 - `enable_jump = 0`, `enable_group = 0`
-- `NOSPLIT` forced (`eac3ff946`), so the Test_SX `SPLITS=5/10` cases ran without SPLIT
-- uservars not initialised, MAGNET removed, OFF geometry removed from Single_crystal (`f8cda3916`)
-- kernel break every 3 components, hardcoded (`kernel_number = 3`, `b0093d749`)
+- `NOSPLIT` forced ([`eac3ff946`](https://github.com/mccode-dev/McCode/commit/eac3ff946)), so the Test_SX `SPLITS=5/10` cases ran without SPLIT
+- uservars not initialised, MAGNET removed, OFF geometry removed from Single_crystal ([`f8cda3916`](https://github.com/mccode-dev/McCode/commit/f8cda3916))
+- kernel break every 3 components, hardcoded (`kernel_number = 3`, [`b0093d749`](https://github.com/mccode-dev/McCode/commit/b0093d749))
 
 ### Speedup over REF, GH200 (run time in seconds)
 
@@ -164,18 +166,15 @@ The recipe measures both before building anything.
 
 ## Recipe: a third TRACE loop, `-DMULTIKERNEL=N`
 
-Today `cogen_raytrace()` writes `raytrace()` and `raytrace_all()` for the default mode. `cogen_rt_funnel()` writes
-`raytrace_all_funnel()` for `-DFUNNEL`. `mccode_main.c` picks one with `#ifndef FUNNEL`.
+The full porting guide is in **[RECIPE.md](RECIPE.md)**.
 
-The third mode reuses the default mode's per-component blocks exactly as they are generated. It moves two per-ray
-loops out to the host:
-- the `while(!ABSORBED)` pass loop;
-- each SPLIT loop.
-
-It then puts a kernel boundary after every N components, including inside SPLIT regions. Every block is already
-guarded by `if (!ABSORBED && _index == k)`, so each ray goes through the same statements in the same order with the
-same RNG stream as in `raytrace()`. JUMP, GROUP and WHEN keep their meaning without new logic. SPLIT keeps its
-branch-by-branch semantics, with a per-ray counter in a buffer replacing the loop variable. **Nothing is disabled.**
+Today `cogen_raytrace()` writes `raytrace()` and `raytrace_all()` for the default mode, and `cogen_rt_funnel()` writes
+`raytrace_all_funnel()` for `-DFUNNEL`. The third mode reuses the default mode's per-component blocks exactly as they
+are generated. It moves the per-ray `while(!ABSORBED)` pass loop and each SPLIT loop out to the host, keeping the SPLIT
+loop's per-ray state in buffers. It then puts a kernel boundary after every N components, including inside SPLIT
+regions. Every block is already guarded by `if (!ABSORBED && _index == k)`, so each ray runs the same statements in the
+same order on the same RNG stream. **Nothing is disabled:** JUMP, GROUP, WHEN, SPLIT, EXTEND, uservars,
+NOACC components and `--trace` all keep working.
 
 | Define | Loop | JUMP · GROUP · SPLIT |
 |---|---|---|
@@ -183,165 +182,11 @@ branch-by-branch semantics, with a per-ray counter in a buffer replacing the loo
 | `-DFUNNEL` | batch of rays in a buffer; kernels split at SPLIT and at CPU/GPU changes; SPLIT compacts and duplicates | JUMP ignored; GROUP differs; SPLIT changes statistics |
 | `-DMULTIKERNEL=N` | batch of rays in a buffer; pass loop and SPLIT loops on the host; a kernel every N components and at each SPLIT | all, with the same per-ray result as default (to be verified) |
 
-### Rules
+Step 0 of the recipe is to measure before building:
+- default mode at `--gpu_innerloop=2e9` vs `1e6`, with no code change;
+- FUNNEL with and without kernel breaks.
 
-- **SPLIT** becomes a host `do { … } while (pending)` loop around the kernels of its region, nested exactly as
-  today's generated `for` loops. Per SPLIT, one buffer holds each ray's saved entry state (`Split_S_particle`),
-  counter, count (`SplitS_S`) and an active flag. Three small kernels carry today's loop code unchanged:
-  - *enter*: `act = !ABSORBED`; save the ray; counter = 0; n = the SPLIT expression;
-  - *begin*: today's loop-head body (back up randstate, restore the ray, restore randstate, `p /= n`);
-  - *next*: `if (++counter >= n) act = 0`, plus a reduction of the active rays for the host.
-
-  A ray that has finished its branches waits with `act = 0` while the others continue. Each ray still sees its own
-  branches, and any nested SPLITs, in today's order. A JUMP back across a SPLIT behaves as it does today, because the
-  pass loop around everything resolves it.
-- **Kernel guard.** Each kernel lies at one SPLIT nesting depth. Its prologue is
-  `if (done[pidx] || !act_S[pidx]) continue;`, using the innermost enclosing SPLIT S. A ray absorbed before a SPLIT
-  therefore skips that region, just as the `if (!ABSORBED)` around today's SPLIT loop makes it do.
-- **`_particle_save`** has to survive across kernels, so it moves to a buffer. With
-  `#define _particle_save (psave[pidx])` the existing block text compiles unchanged.
-- **NOACC/CPU components** also force a kernel boundary, using the same test as FUNNEL.
-- **`--trace`** (mcdisplay) falls back to `raytrace_all()`, because rays from different kernels would interleave and
-  break the trace parser.
-- **Cost:**
-  - memory: one extra particle buffer per SPLIT, plus `psave`, all of size `gpu_innerloop`;
-  - launches: per pass, a SPLIT region's kernels run n times, plus 3 small kernels per branch;
-  - in return, there is no FUNNEL-style compaction, which changes the statistics;
-  - for JUMP-heavy instruments every pass launches every kernel, so the default mode stays the right choice there.
-
-### Shape of the generated code
-
-```c
-#ifdef MULTIKERNEL
-void raytrace_all_multikernel(unsigned long long ncount, unsigned long seed) {
-  /* loops / gpu_innerloop set-up as in raytrace_all_funnel */
-  _class_particle *particles = malloc(gpu_innerloop*sizeof(_class_particle));
-  _class_particle *psave     = malloc(gpu_innerloop*sizeof(_class_particle));
-  char *done = malloc(gpu_innerloop);
-  #define _particle_save (psave[pidx])
-  for (unsigned long long cloop=0; cloop<loops; cloop++) {
-    #pragma acc parallel loop present(particles, psave, done)
-    for (pidx...) {           /* init: same lines as raytrace_all */
-      particles[pidx] = mcgenstate(); _uid; srandom(...);
-      /* JUMP counters = 0, flag_nocoordschange = 0 */
-      psave[pidx] = particles[pidx]; done[pidx] = 0;
-    }
-    long alive = gpu_innerloop;
-    while (alive) {           /* = while(!ABSORBED), hoisted */
-      #pragma acc parallel loop present(...)
-      for (pidx...) { _class_particle *_particle = &particles[pidx];
-        if (done[pidx]) continue;
-        /* blocks for comps 1..k, same text as raytrace() */
-#if (3 % MULTIKERNEL) == 0     /* emitted after each comp */
-      }
-      #pragma acc parallel loop present(...)
-      for (pidx...) { _class_particle *_particle = &particles[pidx];
-        if (done[pidx]) continue;
-#endif
-        /* ... blocks up to the SPLIT component S ... */
-      }
-#ifndef NOSPLIT                /* SPLIT at S, host side */
-      #pragma acc parallel loop          /* enter */
-      for (pidx...) if (!done[pidx]) {
-        act_S[pidx] = !particles[pidx]._absorbed;
-        if (act_S[pidx]) { Split_S[pidx] = particles[pidx];
-          cnt_S[pidx] = 0; n_S[pidx] = (SPLIT expr); }
-      }
-      long pend_S;
-      do {
-        #pragma acc parallel loop        /* begin: today's loop head */
-        for (pidx...) if (!done[pidx] && act_S[pidx]) {
-          /* randbackup; restore Split_S; restore randstate; p /= n */
-        }
-#endif
-        #pragma acc parallel loop present(...)
-        for (pidx...) { _class_particle *_particle = &particles[pidx];
-          if (done[pidx] || !act_S[pidx]) continue;
-          /* blocks S..N, kernel breaks every N comps,
-             nested SPLITs repeat this pattern */
-        }
-#ifndef NOSPLIT
-        pend_S = 0;
-        #pragma acc parallel loop reduction(+:pend_S)   /* next */
-        for (pidx...) if (!done[pidx] && act_S[pidx]) {
-          if (++cnt_S[pidx] >= n_S[pidx]) act_S[pidx] = 0;
-          pend_S += act_S[pidx];
-        }
-      } while (pend_S);
-#endif
-      #pragma acc parallel loop          /* end of pass */
-      for (pidx...) if (!done[pidx] && particles[pidx]._index > NCOMP)
-        particles[pidx]._absorbed++;
-      alive = 0;
-      #pragma acc parallel loop reduction(+:alive)
-      for (pidx...) {
-        if (!done[pidx] && particles[pidx]._absorbed) {
-          particle_restore(&particles[pidx], &psave[pidx]);
-          done[pidx] = 1;
-        }
-        alive += !done[pidx];
-      }
-    }
-  }
-  free(particles); free(psave); free(done);
-}
-#endif
-```
-
-The kernel boundary is a preprocessor test on the component index, so N is chosen when the C code is compiled:
-- `-DMULTIKERNEL` (=1, a kernel per component);
-- `-DMULTIKERNEL=3`, and so on.
-
-The code generator needs no new option.
-
-### Steps
-
-1. **Measure first (a day, mostly runs).** Use the six JSCtest instruments plus BNL_H8 on GH200, keeping `-n` and
-   `--seed` fixed throughout.
-   - a. Default mode at `--gpu_innerloop=2e9` and at `1e6`. This needs no code change and tests the launch-size
-     explanation.
-   - b. `-DFUNNEL`, and FUNNEL with a kernel break whenever `comp->index % N == 0` (about 3 lines in
-     `cogen_rt_funnel()`; throw the hack away afterwards).
-
-   If (a) gives most of the 2×, the fix is a sensible default for `--gpu_innerloop` and MULTIKERNEL is not needed. If
-   only SoA reproduces the gain, the plan changes. Build MULTIKERNEL only if (b) clearly beats (a).
-2. **Extract, don't copy.** Move the per-component block emission out of `cogen_raytrace()` into one static helper.
-   Split the SPLIT open/close emission into two parts:
-   - the loop-head body, which is shared;
-   - its wrapper: today's `for`, or the host `do/while` with its enter and next kernels.
-
-   Do the same for the ray-init lines that `raytrace_all()` and `raytrace_all_funnel()` already duplicate.
-3. **Write `cogen_rt_multikernel()`** next to `cogen_rt_funnel()`, as sketched above, and call it from the same place
-   in `cogen.c.in`. Raise the same "cannot allocate, use a smaller --gpu_innerloop" error as FUNNEL, with
-   `exit(-1)`.
-4. **Runtime.**
-   - `mccode-r.h.in`: `#if defined(FUNNEL) && defined(MULTIKERNEL)` → `#error`.
-   - `mccode_main.c`: under `MULTIKERNEL`, call `raytrace_all()` when `mcdotrace` is set and
-     `raytrace_all_multikernel()` otherwise.
-   - Unlike FUNNEL, keep it enabled on CPU, because the CPU build is the correctness check.
-5. **mcrun/mxrun.** Add `--multikernel[=N]` → `-DMULTIKERNEL=N` next to `--funnel` in `mcrun.py`/`mccode.py`. The
-   hackathon's `4cb836307` already had the flag. Update `tools/Python/mcrun.md`.
-6. **Record it.** Add an ADR in `docs/GRAMMAR/ADR-records/` (no grammar change). Flag that mccode-antlr's
-   `c_raytrace.py` needs the same port.
-7. **Verify.**
-   - **CPU:** fixed `--seed`, fixed `-n`, and `--gpu_innerloop` smaller than `-n`. Compare default with
-     `MULTIKERNEL=1` and `=3`.
-   - **Instruments:** JUMP (including ITERATE), GROUP, single and nested SPLIT, and a SPLIT inside a JUMP loop, in
-     both McStas and McXtrace.
-   - **Per-ray identity:** `MCPL_output` event lists, sorted by `_uid`, must match.
-   - **Monitors:** should agree to rounding, since rays reach the bins in a different order.
-   - **GPU (nvc):** compare against default within error bars, then time and profile with nsys/ncu, checking
-     registers and occupancy per kernel.
-
-   The sorted event comparison is the one check that fails if the hoisting is wrong.
-
-### Left out on purpose
-
-- **SoA particle layout.** It touches every component that takes `_particle`, plus the RNG macros and uservars. It
-  was slower on its own and was called falsified in April 2025. Add it only if step 1 shows the array-of-structs
-  layout cannot get the gain.
-- **Replicas instead of `sort_absorb_last`.** Numerical discrepancy; not adopted.
-- **Device→host transfer trimming and `NO_TRANSFORM_CHECKS`.** No measurable difference.
+If launch size explains the 2×, a better `gpu_innerloop` default is the whole fix.
 
 ## Open questions
 
