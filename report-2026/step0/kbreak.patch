@@ -1,0 +1,18 @@
+--- a/mccode/src/cogen.c.in
++++ b/mccode/src/cogen.c.in
+@@ -2380,6 +2380,15 @@
+     }
+     coutf("        _particle->_index++;");
+     coutf("      }");
++    if (!comp->cpuonly) { // kernel-break experiment, inert unless -DFUNNEL_KBREAK=N
++      coutf("#if defined(FUNNEL_KBREAK) && (%i %% FUNNEL_KBREAK) == 0", comp->index);
++      coutf("    }");
++      coutf("    #pragma acc parallel loop present(particles[0:livebatchsize])");
++      coutf("    for (unsigned long pidx=0 ; pidx < livebatchsize ; pidx++) {");
++      coutf("      _class_particle* _particle = &particles[pidx];");
++      coutf("      _class_particle _particle_save;");
++      coutf("#endif");
++    }
+     first=0;
+     cpuonly_last = comp->cpuonly;
+   } /* end while comp list (case) */

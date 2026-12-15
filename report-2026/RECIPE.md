@@ -27,6 +27,9 @@ For (d): in `cogen_rt_funnel()` (`mccode/src/cogen.c.in:2187`), the kernel-break
 `if (!first && ((comp->cpuonly != cpuonly_last) || comp->split))`, and the same expression opens a new loop just below
 it. Add `|| comp->index % N == 0` to both. FUNNEL ignores JUMP, so leave out instruments that use JUMP.
 
+A ready-to-run script for these runs is in [step0/](step0/README.md). Its `kbreak.patch` makes (d) a define,
+`-DFUNNEL_KBREAK=N`.
+
 **What to do next, depending on the results:**
 - **(b) ≈ 2× over (a):** stop here. The fix is a sensible default for `gpu_innerloop` (today it is INT_MAX, set at
   `common/lib/share/mccode-r.c:89`).
