@@ -1,4 +1,4 @@
-==PROF== Connected to process 50482 (/zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/Standard/Test_SX.out)
+==PROF== Connected to process 50878 (/zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/Standard/Test_SX.out)
 Have found 1 GPU devices on rank 0. Will use device 0.
 Using default values for parameters not given
 [Test_SX] Initialize
@@ -16,7 +16,11 @@ Reciprocal space lattice orientation:
   b* = [-9.90052e-17 -9.90052e-17 1.61688]
   c* = [0.53805 0 0]
 Defining 10 CPU loops around GPU kernel and adjusting ncount
-0..1..2..3..4..5..6..7..8..9..*** TRACE end *** 
+0..1..==PROF== Profiling "raytrace_all_18341": 0%
+==WARNING== Launching the workload is taking more time than expected. If this continues to hang, terminate the profile and re-try by profiling the range of all related launches using '--replay-mode range'. See https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#replay for more details.
+....50%....100% - 41 passes
+2..==PROF== Profiling "raytrace_all_18341": 0%....50%....100% - 41 passes
+3..4..5..6..7..8..9..*** TRACE end *** 
 
 Save [Test_SX]
 Detector: PSD_I=4.05152e+09 PSD_ERR=2.86498e+06 PSD_N=1e+07 "incoming.dat"
@@ -27,8 +31,12 @@ Detector: Sph_mon_I=7.60169e+07 Sph_mon_ERR=96094 Sph_mon_N=9.9901e+06 "Tot.dat"
 Detector: Sph_coh_I=3.07043e+07 Sph_coh_ERR=89895.8 Sph_coh_N=328638 "coh.dat"
 Detector: Sph_inc_I=4.53125e+07 Sph_inc_ERR=33953 Sph_inc_N=9.66146e+06 "inc.dat"
 
-Finally [Test_SX: ncu_run]. Time: 1 [s] 
-==PROF== Disconnected from process 50482
-==WARNING== No kernels were profiled.
-Available Kernels:
-1. raytrace_all_18341
+Finally [Test_SX: ncu_run]. Time: 1.01667 [min] 
+==PROF== Disconnected from process 50878
+==WARNING== Failed to import the following source files:
+==WARNING==  /zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/Standard/mccode-mesh-lib.c
+==WARNING==  /zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/Standard/mccode-ncrystal-lib.c
+==WARNING==  /zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/Standard/mccode-r.c
+==WARNING==  /zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/Standard/mcstas-r.c
+==WARNING==  /zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/Standard/read_table-lib.c
+==PROF== Report: /zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/Standard/sx_standard_ncu.ncu-rep

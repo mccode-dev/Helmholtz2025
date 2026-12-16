@@ -1,5 +1,5 @@
 mcstas simulation description file for Test_SX.
-Date:    Wed Dec 16 14:40:05 2026
+Date:    Wed Dec 16 14:45:58 2026
 Program:  3.99.99, git
 
 begin instrument: Test_SX
@@ -38,7 +38,7 @@ begin simulation: ncu_run
 end simulation
 
 begin data
-  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  Date: Wed Dec 16 14:46:54 2026 (1797428814)
   type: array_2d(90, 90)
   Source: Test_SX (Test_SX.instr)
   component: PSD
@@ -61,7 +61,7 @@ begin data
 end data
 
 begin data
-  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  Date: Wed Dec 16 14:46:54 2026 (1797428814)
   type: array_2d(100, 100)
   Source: Test_SX (Test_SX.instr)
   component: Full_mon
@@ -84,7 +84,7 @@ begin data
 end data
 
 begin data
-  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  Date: Wed Dec 16 14:46:54 2026 (1797428814)
   type: array_2d(100, 100)
   Source: Test_SX (Test_SX.instr)
   component: Sph_tun
@@ -107,7 +107,7 @@ begin data
 end data
 
 begin data
-  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  Date: Wed Dec 16 14:46:54 2026 (1797428814)
   type: array_2d(90, 90)
   Source: Test_SX (Test_SX.instr)
   component: PSDBS
@@ -130,7 +130,7 @@ begin data
 end data
 
 begin data
-  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  Date: Wed Dec 16 14:46:54 2026 (1797428814)
   type: array_2d(100, 100)
   Source: Test_SX (Test_SX.instr)
   component: Sph_mon
@@ -153,7 +153,7 @@ begin data
 end data
 
 begin data
-  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  Date: Wed Dec 16 14:46:54 2026 (1797428814)
   type: array_2d(100, 100)
   Source: Test_SX (Test_SX.instr)
   component: Sph_coh
@@ -176,7 +176,7 @@ begin data
 end data
 
 begin data
-  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  Date: Wed Dec 16 14:46:54 2026 (1797428814)
   type: array_2d(100, 100)
   Source: Test_SX (Test_SX.instr)
   component: Sph_inc
@@ -200,6 +200,6 @@ end data
 
 begin timing
   Init: 0.00 [s]
-  Trace: 1.16 [s]
-  Finally: 0.06 [s]
+  Trace: 56.54 [s]
+  Finally: 0.07 [s]
 end timing
