@@ -238,6 +238,9 @@ left out of f and g; e gave no gain there.
   2–3 of 32 threads per warp are active, because a few rays keep scattering while the rest are done, and 223–254
   registers per thread cap occupancy at 12.5 %. The kernel takes the same time in FUNNEL and in the default loop at the
   same batch size; one large launch (mode a) hides the divergence better.
+- **A register cap of 128** (`-gpu=maxregcount:128`) makes Test_SX 14–25 % faster with `order=0`, and the default
+  loop up to 45 % faster with `order=1`, despite spills. Results are identical. Step 0 modes a128 and h128 test it on
+  all instruments.
 - **Holding each ray in a thread-local copy** during a kernel, as the default loop does, saves only 2–5 % here. It is a
   clear gain on SPLIT instruments instead: BNL_H8 −24 % (8.9× over mode a), PSI_DMC −11 % (3.05×), and nowhere slower.
 
@@ -303,9 +306,9 @@ and per-ray identity with the default loop, not speed. That makes "improve FUNNE
 ## Open questions
 
 - Which build REF was. Re-measuring in step 1 makes this moot.
-- How to keep warps full in Single_crystal's multiple-scattering loop. A register limit is the quick test; one
-  scattering event per launch, with compaction in between, is the design option
-  ([Single_crystal/](Single_crystal/README.md#what-could-help)).
+- How to keep warps full in Single_crystal's multiple-scattering loop. A register cap of 128 helps on Test_SX; whether
+  it helps or hurts elsewhere is step 0's modes a128 and h128. One scattering event per launch, with compaction in
+  between, is the design option ([Single_crystal/](Single_crystal/README.md#what-could-help)).
 - How the thread-local ray copy combines with one kernel per component.
 - Why one kernel per component costs 12–19 % on SPLIT instruments.
 - Why ILL_H22 at d10 is slower than with no kernel breaks. Register pressure or spills in 10-component kernels is a

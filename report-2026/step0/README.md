@@ -15,6 +15,8 @@ ncount, and the wall time is recorded.
 | f, f1 | as c and d1, + `-DFUNNEL_EXACTSPLIT` | `GL` | exact `SPLIT N`, in rounds ([../FUNNEL-SPLIT.md](../FUNNEL-SPLIT.md)) |
 | g, g1 | as f and f1, + `-DFUNNEL_ATOMIC` | `GL` | exact `SPLIT N` with atomic compaction |
 | h | as g, + `-DFUNNEL_LOCALCOPY` | `GL` | each kernel holds its ray in a thread-local copy |
+| h1 | as h, + `-DFUNNEL_KBREAK=1` | `GL` | local copy with one kernel per component |
+| a128, h128 | as a and h, + `-gpu=maxregcount:128` | as a, h | at most 128 registers per thread |
 
 The instruments are ILL_H22, PSI_DMC, Test_SX (all six `%Test` cases), Tomography, mini, templateNMX and BNL_H8.
 
@@ -69,13 +71,24 @@ should give more than 0. On macOS arm64 CPU, the backport agreed with the librar
 generated `raytrace_all`), which the compiler can keep in registers. Every FUNNEL kernel instead works through a
 pointer into the global buffer, `&particles[pidx]`, so each access to the ray's state is a global memory access.
 [`localcopy.patch`](localcopy.patch), `-DFUNNEL_LOCALCOPY`, copies the ray into a local at the start of each FUNNEL
-kernel and writes it back at the end. On CPU it gives identical results to g. Mode h is g with it; there is no h1,
-because mcrun takes at most three `--D` defines. It changes the code generator, so setup has to rebuild: pull, unload
+kernel and writes it back at the end. On CPU it gives identical results to g. Mode h is g with it. It changes the code generator, so setup has to rebuild: pull, unload
 NVHPC, run `./step0.sh setup`, then load NVHPC. Then, about 30 minutes for all instruments:
 ```bash
 MODES="h" REPS=1 ./step0.sh run && ./step0.sh summary
 ```
 Compare h with g, at the same batch size of 1e6.
+
+**The register cap and kernel breaks with the local copy (modes a128, h128, h1).** Profiling showed that Single_crystal's kernels need 223–254 registers per
+thread, which caps occupancy at 12.5 %. Capping them at 128 made Test_SX 14–45 % faster, despite spills
+([Single_crystal/](../Single_crystal/README.md#result)). The cap applies to every kernel, so it has to be checked on
+every instrument. Mode h1 tests the local copy together with one kernel per component, which h couldn't. A `--D`
+value can hold several flags when the space between them is escaped (`--D1=-DA\ -DB`); `step0.sh` keeps such escapes.
+None of the three needs a rebuild. Expect about 40 minutes:
+```bash
+MODES="a128 h128 h1" REPS=1 ./step0.sh run && ./step0.sh summary
+```
+Compare a128 with a, h128 with h, and h1 with h and g1. Results should be identical; where a capped mode is slower,
+check the spill bytes per kernel with `-gpu=ptxinfo`.
 
 ## Procedure
 
@@ -248,12 +261,13 @@ batched loop slow.
 - **The local copy is a clear gain on SPLIT instruments** and is nowhere slower. With it, BNL_H8 runs 8.9× faster
   than mode a, and PSI_DMC 3.05×, with the same statistics.
 - **It isn't the Single_crystal cost:** 2–5 % with `order=0`, 2.5 % on templateNMX.
-- **Not tested with kernel breaks.** mcrun's three `--D` defines left no room for an h1.
+- **Not tested with kernel breaks** in this run; mode h1 does that.
 
-**4. Profiling.** nsys and ncu on Test_SX, default loop against FUNNEL with one kernel per component, both in batches
+**4. Profiling and a register cap.** nsys and ncu on Test_SX, default loop against FUNNEL with one kernel per component, both in batches
 of 1e6: [Single_crystal/](../Single_crystal/README.md). The Single_crystal kernel takes the same time in both. With
 `order=0` only 2–3 of 32 threads per warp are active, because a few rays keep scattering while the rest are done, and
 223–254 registers per thread cap occupancy at 12.5 %. So the cost is warp divergence in a batched launch, not FUNNEL.
+Capping registers at 128 makes Test_SX 14–25 % faster with `order=0` and up to 45 % with `order=1` in the default loop.
 
 ## Checks
 

@@ -78,6 +78,7 @@ tests_of() {
 # mode -> "mcrun compile flags|gpu_innerloop"
 modes() {
   echo "a||2147483647"
+  echo "a128|--D1=-gpu=maxregcount:128|2147483647"                    # nvc register cap
   echo "b||$GL"
   echo "c|--funnel|$GL"
   for k in $KBREAKS; do echo "d$k|--funnel --D1=-DFUNNEL_KBREAK=$k|$GL"; done
@@ -88,6 +89,8 @@ modes() {
   echo "g|--funnel --D2=-DFUNNEL_EXACTSPLIT --D3=-DFUNNEL_ATOMIC|$GL"  # exact SPLIT + atomic compaction
   echo "g1|--funnel --D1=-DFUNNEL_KBREAK=1 --D2=-DFUNNEL_EXACTSPLIT --D3=-DFUNNEL_ATOMIC|$GL"
   echo "h|--funnel --D1=-DFUNNEL_LOCALCOPY --D2=-DFUNNEL_EXACTSPLIT --D3=-DFUNNEL_ATOMIC|$GL"
+  echo "h1|--funnel --D1=-DFUNNEL_LOCALCOPY\ -DFUNNEL_KBREAK=1 --D2=-DFUNNEL_EXACTSPLIT --D3=-DFUNNEL_ATOMIC|$GL"
+  echo "h128|--funnel --D1=-DFUNNEL_LOCALCOPY\ -gpu=maxregcount:128 --D2=-DFUNNEL_EXACTSPLIT --D3=-DFUNNEL_ATOMIC|$GL"
 }
 
 run() {
@@ -111,7 +114,8 @@ run() {
         echo "== compile $name mode $mode"
         # -n0: compile only; first %Test case supplies the parameters
         # --cogen: always the patched code generator of this env, whatever mcrun's config says
-        mcrun $OPENACC $flags --cogen="$CONDA_PREFIX/bin/mcstas" -c -y -n0 "$name.instr" $first > compile.log 2>&1 < /dev/null ||
+        eval "set -- $flags"  # a backslash-escaped space keeps several flags in one --D
+        mcrun $OPENACC "$@" --cogen="$CONDA_PREFIX/bin/mcstas" -c -y -n0 "$name.instr" $first > compile.log 2>&1 < /dev/null ||
           [ -x "$name.out" ] || die "compile failed, see $d/compile.log"
         grep -q FUNNEL_KBREAK "$name.c" && grep -q FUNNEL_ATOMIC "$name.c" && grep -q FUNNEL_EXACTSPLIT "$name.c" ||
           die "$d/$name.c was not generated from the patched McCode (rerun setup)"
