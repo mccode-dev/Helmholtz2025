@@ -46,6 +46,24 @@ MODES="f f1 g g1" REPS=1 ./step0.sh run && ./step0.sh summary
 ```
 Judge f against a by FOM and event count N, not by time against c.
 
+**Single_crystal from the `single-crystal-reservoir-selection` branch.** That branch's commit
+[`accba9123`](https://github.com/mccode-dev/McCode/commit/accba9123) picks the reflection with a weighted reservoir
+draw during the search. That removes the per-thread list `struct tau_data T[MCSX_REFL_SLIST_SIZE]` (128 entries) from
+TRACE. [`reservoir/Single_crystal.comp`](reservoir/Single_crystal.comp) is the branch's component backported to this
+runtime, with the branch's `MCGPU` guards replaced by `OPENACC`; the OpenMP-target parts stay inactive.
+`COMPS_DIR` copies it next to each instrument, where it takes precedence over the library component. Use a separate
+work folder, so the binaries and results don't mix with the library runs:
+```bash
+CASES="Tests_samples/Test_SX 1e8
+Templates/templateNMX 1e8" WORK=$PWD/step0-work-reservoir COMPS_DIR=$PWD/reservoir MODES="a c e g" REPS=1 ./step0.sh run
+```
+```bash
+WORK=$PWD/step0-work-reservoir ./step0.sh summary
+```
+Expect about 40 minutes. To check that the backport was used, `grep -c hkl_search_select` on a generated `.c` file
+should give more than 0. On macOS arm64 CPU, the backport agreed with the library component on Test_SX over 8 seeds:
+0.4σ with `order=0` and 0.0σ with `order=1`, with equal error bars and equal run time.
+
 ## Procedure
 
 1. **Get a GPU node** with NVIDIA HPC SDK. **Don't load it yet**: McStas does not build while `nvc` is loaded, but

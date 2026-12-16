@@ -21,6 +21,7 @@ GL=${GL:-1e6}                        # --gpu_innerloop for modes b, c, d*
 SCALE=${SCALE:-1}                    # multiplies every ncount; try 0.01 first
 KBREAKS=${KBREAKS:-"1 3 10"}
 MODES=${MODES:-}                     # run only these modes, e.g. MODES="c d1 e e1"; empty = all
+COMPS_DIR=${COMPS_DIR:-}             # *.comp copied next to each instrument (override library ones); use its own WORK
 OPENACC=${OPENACC---openacc}            # OPENACC= gives a CPU dry run (FUNNEL modes then fall back to default)
 
 # instrument (relative to examples/) and ncount; cases come from its %Test lines
@@ -105,6 +106,7 @@ run() {
       [ -z "$MODES" ] || [[ " $MODES " == *" $mode "* ]] || continue
       d="$WORK/runs/$name/$mode"; mkdir -p "$d"; cd "$d"
       cp "$src" .
+      [ -z "$COMPS_DIR" ] || cp "$COMPS_DIR"/*.comp .
       if [ ! -x "$name.out" ]; then
         echo "== compile $name mode $mode"
         # -n0: compile only; first %Test case supplies the parameters
