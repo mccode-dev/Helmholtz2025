@@ -1,0 +1,137 @@
+WARNING: The version of the system or its configuration does not allow enabling CPU profiling:
+- CPU IP/backtrace sampling will be disabled.
+- CPU context switch tracing will be disabled.
+Try the 'nsys status --environment' command to learn more.
+
+Have found 1 GPU devices on rank 0. Will use device 0.
+Using default values for parameters not given
+[Test_SX] Initialize
+Opening input file 'YBaCuO.lau' (Table_Read_Offset)
+Mode: lengths and angles
+Single_crystal: YBaCuO.lau structure a=3.8186 b=3.886 c=11.6777 aa=90 bb=90 cc=90 V0=173.286
+Single_crystal: SX: Read 62 reflections from file 'YBaCuO.lau'
+Single_crystal: SX: Vc=173.286 [Angs] sigma_abs=14.82 [barn] sigma_inc=2.105 [barn] reflections=YBaCuO.lau
+Direct space lattice orientation:
+  a = [0 3.8186 2.33822e-16]
+  b = [0 0 3.886]
+  c = [11.6777 7.15053e-16 7.15053e-16]
+Reciprocal space lattice orientation:
+  a* = [-1.00753e-16 1.64542 0]
+  b* = [-9.90052e-17 -9.90052e-17 1.61688]
+  c* = [0.53805 0 0]
+Defining 10 CPU loops around GPU kernel and adjusting ncount
+0..1..2..3..4..5..6..7..8..9..*** TRACE end *** 
+
+Save [Test_SX]
+Detector: PSD_I=4.05152e+09 PSD_ERR=2.86498e+06 PSD_N=1e+07 "incoming.dat"
+Detector: Full_mon_I=7.60169e+07 Full_mon_ERR=96094 Full_mon_N=9.9901e+06 "FULL.dat"
+Detector: Sph_tun_I=0 Sph_tun_ERR=0 Sph_tun_N=0 "tun.dat"
+Detector: PSDBS_I=0 PSDBS_ERR=0 PSDBS_N=0 "BS0.dat"
+Detector: Sph_mon_I=7.60169e+07 Sph_mon_ERR=96094 Sph_mon_N=9.9901e+06 "Tot.dat"
+Detector: Sph_coh_I=3.07043e+07 Sph_coh_ERR=89895.8 Sph_coh_N=328638 "coh.dat"
+Detector: Sph_inc_I=4.53125e+07 Sph_inc_ERR=33953 Sph_inc_N=9.66146e+06 "inc.dat"
+
+Finally [Test_SX: standard_run]. Time: 1 [s] 
+Collecting data...
+Generating '/tmp/nsys-report-0cac.qdstrm'
+[1/8] [0%                          ] sx_standard.nsys-rep[1/8] [0%                          ] sx_standard.nsys-rep[1/8] [6%                          ] sx_standard.nsys-rep[1/8] [13%                         ] sx_standard.nsys-rep[1/8] [14%                         ] sx_standard.nsys-rep[1/8] [============56%             ] sx_standard.nsys-rep[1/8] [========================100%] sx_standard.nsys-rep[1/8] [========================100%] sx_standard.nsys-rep
+[2/8] [0%                          ] sx_standard.sqlite[2/8] [1%                          ] sx_standard.sqlite[2/8] [2%                          ] sx_standard.sqlite[2/8] [3%                          ] sx_standard.sqlite[2/8] [4%                          ] sx_standard.sqlite[2/8] [5%                          ] sx_standard.sqlite[2/8] [6%                          ] sx_standard.sqlite[2/8] [7%                          ] sx_standard.sqlite[2/8] [8%                          ] sx_standard.sqlite[2/8] [9%                          ] sx_standard.sqlite[2/8] [10%                         ] sx_standard.sqlite[2/8] [11%                         ] sx_standard.sqlite[2/8] [12%                         ] sx_standard.sqlite[2/8] [13%                         ] sx_standard.sqlite[2/8] [14%                         ] sx_standard.sqlite[2/8] [=15%                        ] sx_standard.sqlite[2/8] [=16%                        ] sx_standard.sqlite[2/8] [=17%                        ] sx_standard.sqlite[2/8] [==18%                       ] sx_standard.sqlite[2/8] [==19%                       ] sx_standard.sqlite[2/8] [==20%                       ] sx_standard.sqlite[2/8] [==21%                       ] sx_standard.sqlite[2/8] [===22%                      ] sx_standard.sqlite[2/8] [===23%                      ] sx_standard.sqlite[2/8] [===24%                      ] sx_standard.sqlite[2/8] [====25%                     ] sx_standard.sqlite[2/8] [====26%                     ] sx_standard.sqlite[2/8] [====27%                     ] sx_standard.sqlite[2/8] [====28%                     ] sx_standard.sqlite[2/8] [=====29%                    ] sx_standard.sqlite[2/8] [=====30%                    ] sx_standard.sqlite[2/8] [=====31%                    ] sx_standard.sqlite[2/8] [=====32%                    ] sx_standard.sqlite[2/8] [======33%                   ] sx_standard.sqlite[2/8] [======34%                   ] sx_standard.sqlite[2/8] [======35%                   ] sx_standard.sqlite[2/8] [=======36%                  ] sx_standard.sqlite[2/8] [=======37%                  ] sx_standard.sqlite[2/8] [=======38%                  ] sx_standard.sqlite[2/8] [=======39%                  ] sx_standard.sqlite[2/8] [========40%                 ] sx_standard.sqlite[2/8] [========41%                 ] sx_standard.sqlite[2/8] [========42%                 ] sx_standard.sqlite[2/8] [=========43%                ] sx_standard.sqlite[2/8] [=========44%                ] sx_standard.sqlite[2/8] [=========45%                ] sx_standard.sqlite[2/8] [=========46%                ] sx_standard.sqlite[2/8] [==========47%               ] sx_standard.sqlite[2/8] [==========48%               ] sx_standard.sqlite[2/8] [==========49%               ] sx_standard.sqlite[2/8] [===========50%              ] sx_standard.sqlite[2/8] [===========51%              ] sx_standard.sqlite[2/8] [===========52%              ] sx_standard.sqlite[2/8] [===========53%              ] sx_standard.sqlite[2/8] [============54%             ] sx_standard.sqlite[2/8] [============55%             ] sx_standard.sqlite[2/8] [============56%             ] sx_standard.sqlite[2/8] [============57%             ] sx_standard.sqlite[2/8] [=============58%            ] sx_standard.sqlite[2/8] [=============59%            ] sx_standard.sqlite[2/8] [=============60%            ] sx_standard.sqlite[2/8] [==============61%           ] sx_standard.sqlite[2/8] [==============62%           ] sx_standard.sqlite[2/8] [==============63%           ] sx_standard.sqlite[2/8] [==============64%           ] sx_standard.sqlite[2/8] [===============65%          ] sx_standard.sqlite[2/8] [===============66%          ] sx_standard.sqlite[2/8] [===============67%          ] sx_standard.sqlite[2/8] [================68%         ] sx_standard.sqlite[2/8] [================69%         ] sx_standard.sqlite[2/8] [================70%         ] sx_standard.sqlite[2/8] [================71%         ] sx_standard.sqlite[2/8] [=================72%        ] sx_standard.sqlite[2/8] [=================73%        ] sx_standard.sqlite[2/8] [=================74%        ] sx_standard.sqlite[2/8] [==================75%       ] sx_standard.sqlite[2/8] [==================76%       ] sx_standard.sqlite[2/8] [==================77%       ] sx_standard.sqlite[2/8] [==================78%       ] sx_standard.sqlite[2/8] [===================79%      ] sx_standard.sqlite[2/8] [===================80%      ] sx_standard.sqlite[2/8] [===================81%      ] sx_standard.sqlite[2/8] [===================82%      ] sx_standard.sqlite[2/8] [====================83%     ] sx_standard.sqlite[2/8] [====================84%     ] sx_standard.sqlite[2/8] [====================85%     ] sx_standard.sqlite[2/8] [=====================86%    ] sx_standard.sqlite[2/8] [=====================87%    ] sx_standard.sqlite[2/8] [=====================88%    ] sx_standard.sqlite[2/8] [=====================89%    ] sx_standard.sqlite[2/8] [======================90%   ] sx_standard.sqlite[2/8] [======================91%   ] sx_standard.sqlite[2/8] [======================92%   ] sx_standard.sqlite[2/8] [=======================93%  ] sx_standard.sqlite[2/8] [=======================94%  ] sx_standard.sqlite[2/8] [=======================95%  ] sx_standard.sqlite[2/8] [=======================96%  ] sx_standard.sqlite[2/8] [========================97% ] sx_standard.sqlite[2/8] [========================98% ] sx_standard.sqlite[2/8] [========================99% ] sx_standard.sqlite[2/8] [========================100%] sx_standard.sqlite[2/8] [========================100%] sx_standard.sqlite
+SKIPPED: /zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/Standard/sx_standard.sqlite does not contain NV Tools Extension (NVTX) data.
+[3/8] Executing 'nvtx_sum' stats report
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls    Avg (ns)        Med (ns)       Min (ns)     Max (ns)      StdDev (ns)            Name         
+ --------  ---------------  ---------  -------------  ---------------  ----------  -------------  -------------  ----------------------
+     46.1    5,120,842,880         45  113,796,508.4    100,102,784.0       1,216  1,365,455,744  274,155,244.3  poll                  
+     25.9    2,872,752,480          3  957,584,160.0  1,415,348,288.0  21,158,720  1,436,245,472  811,035,527.3  select                
+     25.2    2,800,368,448         61   45,907,679.5         59,104.0       1,408  1,281,720,640  229,635,085.2  epoll_wait            
+      0.9       98,198,336      1,557       63,068.9          1,120.0       1,024     92,134,880    2,334,925.6  read                  
+      0.9       95,621,728        555      172,291.4         11,200.0       1,024     12,261,312      714,723.9  ioctl                 
+      0.4       41,166,272         28    1,470,224.0          9,440.0       5,856     39,080,256    7,375,478.1  pthread_cond_wait     
+      0.2       20,683,264      6,777        3,052.0          2,976.0       1,120         19,936          780.0  openat                
+      0.2       20,021,696         52      385,032.6          1,776.0       1,024      4,123,168    1,027,173.5  fclose                
+      0.1       11,496,864          4    2,874,216.0          6,560.0       2,240     11,481,504    5,738,192.4  pipe2                 
+      0.1       10,561,568         88      120,017.8          5,536.0       1,056        882,816      227,382.5  fopen                 
+      0.0          770,560          5      154,112.0        153,824.0     152,448        156,384        1,437.9  usleep                
+      0.0          741,568          1      741,568.0        741,568.0     741,568        741,568            0.0  fork                  
+      0.0          705,184         68       10,370.4         10,064.0       2,048         54,752        7,079.1  mmap                  
+      0.0          700,256         20       35,012.8          7,968.0       2,368        258,560       73,312.0  munmap                
+      0.0          557,280         47       11,857.0          3,264.0       1,760        101,376       21,852.9  fgets                 
+      0.0          557,120          5      111,424.0        128,416.0      68,704        135,936       29,986.0  pthread_join          
+      0.0          453,120          2      226,560.0        226,560.0       8,128        444,992      308,909.5  ftruncate             
+      0.0          416,640         35       11,904.0          7,552.0       1,216        135,616       22,071.6  open                  
+      0.0          329,472          8       41,184.0         40,784.0      35,808         46,944        5,036.6  pthread_create        
+      0.0          313,952        125        2,511.6          1,152.0       1,024         33,632        3,487.6  close                 
+      0.0          305,024         33        9,243.2          4,800.0       1,088        160,256       27,304.5  fflush                
+      0.0          297,184         11       27,016.7         12,960.0       8,416         99,232       33,484.0  pthread_cond_timedwait
+      0.0          169,312         60        2,821.9          2,320.0       1,088         17,408        2,244.1  write                 
+      0.0          160,160         28        5,720.0          4,896.0       1,344         20,384        3,752.4  open64                
+      0.0          150,592         19        7,925.9          6,016.0       1,024         22,048        5,353.7  writev                
+      0.0          123,136          4       30,784.0          2,048.0       1,088        117,952       58,118.0  recv                  
+      0.0          101,696          8       12,712.0         12,176.0       2,368         22,592        7,058.3  mmap64                
+      0.0           81,920         14        5,851.4          5,504.0       1,504          9,888        2,713.4  socket                
+      0.0           79,808          5       15,961.6          9,152.0       2,464         49,984       19,392.3  connect               
+      0.0           65,792         39        1,687.0          1,376.0       1,024          3,968          690.5  pthread_cond_broadcast
+      0.0           57,664         10        5,766.4          5,808.0       1,888         10,944        3,330.4  fread                 
+      0.0           55,872          6        9,312.0          8,400.0       4,256         16,480        5,190.5  posix_fallocate       
+      0.0           52,896          5       10,579.2          9,728.0       5,088         18,080        5,636.8  shutdown              
+      0.0           37,984          5        7,596.8          7,136.0       6,944          9,600        1,124.7  socketpair            
+      0.0           34,176          2       17,088.0         17,088.0      16,896         17,280          271.5  shmdt                 
+      0.0           31,552          3       10,517.3          7,936.0       4,448         19,168        7,692.0  send                  
+      0.0           26,784         11        2,434.9          2,368.0       1,504          3,136          464.3  epoll_ctl             
+      0.0           23,040          5        4,608.0          3,424.0       2,464          7,392        2,260.3  pipe                  
+      0.0           21,344          2       10,672.0         10,672.0      10,592         10,752          113.1  shmget                
+      0.0           16,352          4        4,088.0          3,024.0       2,560          7,744        2,462.5  bind                  
+      0.0           15,456          2        7,728.0          7,728.0       5,792          9,664        2,737.9  accept                
+      0.0           15,392          2        7,696.0          7,696.0       7,680          7,712           22.6  shmat                 
+      0.0            7,008          6        1,168.0          1,152.0       1,088          1,248           66.4  sigaction             
+      0.0            6,176          3        2,058.7          1,568.0       1,536          3,072          877.7  listen                
+      0.0            4,544          1        4,544.0          4,544.0       4,544          4,544            0.0  stat                  
+      0.0            3,424          2        1,712.0          1,712.0       1,280          2,144          610.9  fwrite                
+      0.0            2,144          2        1,072.0          1,072.0       1,056          1,088           22.6  fcntl                 
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls    Avg (ns)     Med (ns)    Min (ns)    Max (ns)    StdDev (ns)           Name        
+ --------  ---------------  ---------  ------------  -----------  ---------  -----------  ------------  --------------------
+     99.5    1,030,281,728         37  27,845,452.1      6,016.0      1,184  129,888,128  47,098,485.1  cuStreamSynchronize 
+      0.2        1,965,792          1   1,965,792.0  1,965,792.0  1,965,792    1,965,792           0.0  cuModuleLoadDataEx  
+      0.1        1,333,760         10     133,376.0      5,616.0      3,808    1,280,448     403,043.7  cuLaunchKernel      
+      0.1          800,832         45      17,796.3      8,512.0      7,520      119,328      21,625.3  cuMemsetD8_v2       
+      0.0          153,792          1     153,792.0    153,792.0    153,792      153,792           0.0  cuMemAllocHost_v2   
+      0.0          139,808          1     139,808.0    139,808.0    139,808      139,808           0.0  cuMemFree_v2        
+      0.0          126,144         13       9,703.4      8,608.0      8,128       21,440       3,549.0  cuMemcpyDtoHAsync_v2
+      0.0           96,960          1      96,960.0     96,960.0     96,960       96,960           0.0  cuMemAlloc_v2       
+      0.0           93,280          1      93,280.0     93,280.0     93,280       93,280           0.0  cuMemFreeHost       
+      0.0           44,576         13       3,428.9      2,272.0      1,760       11,968       2,809.6  cuMemcpyHtoDAsync_v2
+      0.0           42,048          1      42,048.0     42,048.0     42,048       42,048           0.0  cuMemAllocManaged   
+      0.0           16,288          1      16,288.0     16,288.0     16,288       16,288           0.0  cuMemsetD32Async    
+      0.0            1,280          3         426.7        448.0        128          704         288.6  cuCtxSetCurrent     
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances    Avg (ns)       Med (ns)      Min (ns)    Max (ns)    StdDev (ns)                   Name                 
+ --------  ---------------  ---------  -------------  -------------  ----------  -----------  ------------  -------------------------------------
+    100.0    1,030,152,472         10  103,015,247.2  101,973,584.0  75,154,783  129,883,966  16,395,121.0  _11__Test_SX_c_raytrace_all_18341_gpu
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)               Operation              
+ --------  ---------------  -----  --------  --------  --------  --------  -----------  ------------------------------------
+     89.5          451,040     46   9,805.2   1,152.0     1,024   101,056     20,324.6  [CUDA memset]                       
+      4.7           23,552     13   1,811.7   1,664.0     1,376     4,096        694.8  [CUDA memcpy Device-to-Host]        
+      4.7           23,456     13   1,804.3   1,664.0       768     3,840        926.3  [CUDA memcpy Host-to-Device]        
+      1.2            5,952      2   2,976.0   2,976.0     2,880     3,072        135.8  [CUDA memcpy Unified Host-to-Device]
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)               Operation              
+ ----------  -----  --------  --------  --------  --------  -----------  ------------------------------------
+      1.618     46     0.035     0.002     0.000     0.080        0.038  [CUDA memset]                       
+      0.254     13     0.020     0.017     0.001     0.056        0.017  [CUDA memcpy Device-to-Host]        
+      0.254     13     0.020     0.017     0.001     0.056        0.017  [CUDA memcpy Host-to-Device]        
+      0.131      2     0.066     0.066     0.066     0.066        0.000  [CUDA memcpy Unified Host-to-Device]
+
+Generated:
+	/zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/Standard/sx_standard.nsys-rep
+	/zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/Standard/sx_standard.sqlite
