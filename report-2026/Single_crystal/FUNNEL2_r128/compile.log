@@ -1,0 +1,1465 @@
+INFO: No output directory specified (--dir)
+INFO: Using directory: "Test_SX_20261216_151148"
+INFO: Regenerating c-file: Test_SX.c
+CFLAGS= @NCRYSTALFLAGS@
+
+-----------------------------------------------------------
+
+Generating single GPU kernel or single CPU section layout: 
+-> SPLIT N at component SX
+
+-----------------------------------------------------------
+
+Generating GPU/CPU -DFUNNEL layout:
+-> SPLIT within buffer at component SX
+
+-----------------------------------------------------------
+INFO: Recompiling: ./Test_SX.out
+"./Test_SX.c", line 92: warning: Routine "mcgenstate" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  _class_particle mcgenstate(void);
+                  ^
+
+Remark: individual warnings can be suppressed with "--diag_suppress <warning-name>"
+
+"./Test_SX.c", line 94: warning: Routine "mcsetstate" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  _class_particle mcsetstate(double x, double y, double z, double vx, double vy, double vz,
+                  ^
+
+"./Test_SX.c", line 97: warning: Routine "mcgetstate" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  _class_particle mcgetstate(_class_particle mcneutron, double *x, double *y, double *z,
+                  ^
+
+"./Test_SX.c", line 111: warning: Routine "particle_getvar" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double particle_getvar(_class_particle *p, char *name, int *suc);
+         ^
+
+"./Test_SX.c", line 115: warning: Routine "str_comp" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  int str_comp(char *str1, char *str2);
+      ^
+
+"./Test_SX.c", line 144: warning: Routine "particle_getvar_void" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  void* particle_getvar_void(_class_particle *p, char *name, int *suc);
+        ^
+
+"./Test_SX.c", line 115: warning: Routine "str_comp" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  int str_comp(char *str1, char *str2);
+      ^
+
+"./Test_SX.c", line 174: warning: Routine "particle_setvar_void" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  int particle_setvar_void(_class_particle *, char *, void*);
+      ^
+
+"./Test_SX.c", line 197: warning: Routine "particle_setvar_void_array" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  int particle_setvar_void_array(_class_particle *, char *, void*, int);
+      ^
+
+"./Test_SX.c", line 208: warning: Routine "particle_restore" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  void particle_restore(_class_particle *p, _class_particle *p0);
+       ^
+
+"./Test_SX.c", line 219: warning: Routine "particle_getuservar_byid" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double particle_getuservar_byid(_class_particle *p, int id, int *suc){
+         ^
+
+"./Test_SX.c", line 230: warning: Routine "particle_uservar_init" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  void particle_uservar_init(_class_particle *p){
+       ^
+
+"mccode-r.h", line 62: warning: Routine "noprintf" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  int noprintf();
+      ^
+
+"mccode-r.h", line 64: warning: Routine "str_len" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  size_t str_len(const char *s);
+         ^
+
+"mccode-r.h", line 422: warning: Routine "mcget_ncount" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  unsigned long long int mcget_ncount(void);            /* wrapper to set mcncount */
+                         ^
+
+"mccode-r.h", line 661: warning: Routine "_randnorm2" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double _randnorm2(randstate_t* state);
+         ^
+
+"mccode-r.h", line 678: warning: Routine "kiss_srandom" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  uint64_t *kiss_srandom(uint64_t state[7], uint64_t seed);
+            ^
+
+"mccode-r.h", line 680: warning: Routine "kiss_random" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  uint64_t kiss_random(uint64_t state[7]);
+           ^
+
+"mccode-r.h", line 688: warning: Routine "_rand01" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double _rand01(randstate_t* state);
+         ^
+
+"mccode-r.h", line 690: warning: Routine "_randpm1" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double _randpm1(randstate_t* state);
+         ^
+
+"mccode-r.h", line 692: warning: Routine "_rand0max" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double _rand0max(double max, randstate_t* state);
+         ^
+
+"mccode-r.h", line 694: warning: Routine "_randminmax" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double _randminmax(double min, double max, randstate_t* state);
+         ^
+
+"mccode-r.h", line 696: warning: Routine "_randtriangle" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double _randtriangle(randstate_t* state);
+         ^
+
+"mccode-r.h", line 699: warning: Routine "_rand01_opague" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double _rand01_opague(void* state);
+         ^
+
+"mccode-r.h", line 773: warning: Routine "coords_set" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  Coords coords_set(MCNUM x, MCNUM y, MCNUM z);
+         ^
+
+"mccode-r.h", line 775: warning: Routine "coords_get" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  Coords coords_get(Coords a, MCNUM *x, MCNUM *y, MCNUM *z);
+         ^
+
+"mccode-r.h", line 777: warning: Routine "coords_add" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  Coords coords_add(Coords a, Coords b);
+         ^
+
+"mccode-r.h", line 779: warning: Routine "coords_sub" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  Coords coords_sub(Coords a, Coords b);
+         ^
+
+"mccode-r.h", line 781: warning: Routine "coords_neg" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  Coords coords_neg(Coords a);
+         ^
+
+"mccode-r.h", line 783: warning: Routine "coords_scale" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  Coords coords_scale(Coords b, double scale);
+         ^
+
+"mccode-r.h", line 785: warning: Routine "coords_sp" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double coords_sp(Coords a, Coords b);
+         ^
+
+"mccode-r.h", line 787: warning: Routine "coords_xp" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  Coords coords_xp(Coords b, Coords c);
+         ^
+
+"mccode-r.h", line 789: warning: Routine "coords_len" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double coords_len(Coords a);
+         ^
+
+"mccode-r.c", line 4249: warning: variable "exists" was set but never used [set_but_not_used]
+      int exists=0;
+          ^
+
+"read_table-lib.h", line 125: warning: Routine "Table_Index" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double   Table_Index(t_Table Table,   long i, long j); /* get indexed value */
+           ^
+
+"read_table-lib.h", line 127: warning: Routine "Table_Value" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double   Table_Value(t_Table Table, double X, long j); /* search X in 1st column and return interpolated value in j-column */
+           ^
+
+"read_table-lib.h", line 134: warning: Routine "Table_Value2d" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double   Table_Value2d(t_Table Table, double X, double Y);    /* same as Table_Index with non-integer indices and 2d interpolation */
+           ^
+
+"read_table-lib.h", line 154: warning: Routine "Table_Interp1d" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double Table_Interp1d(double x, double x1, double y1, double x2, double y2);
+         ^
+
+"read_table-lib.h", line 156: warning: Routine "Table_Interp1d_nearest" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double Table_Interp1d_nearest(double x, double x1, double y1, double x2, double y2);
+         ^
+
+"read_table-lib.h", line 158: warning: Routine "Table_Interp2d" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  double Table_Interp2d(double x, double y, double x1, double y1, double x2, double y2,
+         ^
+
+"read_table-lib.c", line 831: warning: Routine "Table_Decreasing" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  static int Table_Decreasing(t_Table *Table)
+             ^
+
+"read_table-lib.c", line 917: warning: Routine "Table_In_Bracket" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  static int Table_In_Bracket(double direction, double X, double X1, double X2)
+             ^
+
+"read_table-lib.c", line 923: warning: Routine "Table_Value_Index" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  static long Table_Value_Index(t_Table Table, double X, double *X1, double *X2)
+              ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 388: warning: Routine "SX_list_compare" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+    SX_list_compare (void const* a, void const* b) {
+    ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1146: warning: Routine "hkl_search" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+    hkl_search (struct hkl_data* L, void* TT, int count, double V0, double kix, double kiy, double kiz, double tau_max, double* coh_refl, double* coh_xsect) {
+    ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1156: warning: variable "jglobal" was declared but never referenced [declared_but_not_referenced]
+      int jglobal = -1;
+          ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1157: warning: variable "coherent_refl" was set but never used [set_but_not_used]
+      double coherent_refl, coherent_xsect;
+             ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1157: warning: variable "coherent_xsect" was set but never used [set_but_not_used]
+      double coherent_refl, coherent_xsect;
+                            ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1256: warning: Routine "hkl_select" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+    hkl_select (struct tau_data* T, int tau_count, double coh_refl, double* sum, _class_particle* _particle) {
+    ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1272: warning: Routine "randrotate" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+    randrotate (double* nx, double* ny, double* nz, double a, double b, double c) {
+    ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1281: warning: Routine "randderotate" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+    randderotate (double* nx, double* ny, double* nz, double a, double b, double c) {
+    ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1290: warning: Routine "PGrotate" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+    PGrotate (double* nx, double* ny, double* nz, double a, double csx, double csy, double csz) {
+    ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1301: warning: Routine "PGderotate" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+    PGderotate (double* nx, double* ny, double* nz, double a, double csx, double csy, double csz) {
+    ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1313: warning: Routine "vec_rotate_2d" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+    vec_rotate_2d (double* x, double* y, double angle) {
+    ^
+
+"./Test_SX.c", line 15024: warning: variable "tc2" was set but never used [set_but_not_used]
+      Coords tc1, tc2;
+                  ^
+
+"./Test_SX.c", line 15007: warning: variable "current_setpos_index" was declared but never referenced [declared_but_not_referenced]
+    int current_setpos_index = 1;
+        ^
+
+"./Test_SX.c", line 15072: warning: variable "current_setpos_index" was declared but never referenced [declared_but_not_referenced]
+    int current_setpos_index = 2;
+        ^
+
+"./Test_SX.c", line 15226: warning: variable "current_setpos_index" was declared but never referenced [declared_but_not_referenced]
+    int current_setpos_index = 3;
+        ^
+
+"./Test_SX.c", line 15317: warning: variable "current_setpos_index" was declared but never referenced [declared_but_not_referenced]
+    int current_setpos_index = 4;
+        ^
+
+"./Test_SX.c", line 15369: warning: variable "current_setpos_index" was declared but never referenced [declared_but_not_referenced]
+    int current_setpos_index = 5;
+        ^
+
+"./Test_SX.c", line 15543: warning: variable "current_setpos_index" was declared but never referenced [declared_but_not_referenced]
+    int current_setpos_index = 6;
+        ^
+
+"./Test_SX.c", line 15619: warning: variable "current_setpos_index" was declared but never referenced [declared_but_not_referenced]
+    int current_setpos_index = 7;
+        ^
+
+"./Test_SX.c", line 15695: warning: variable "current_setpos_index" was declared but never referenced [declared_but_not_referenced]
+    int current_setpos_index = 8;
+        ^
+
+"./Test_SX.c", line 15786: warning: variable "current_setpos_index" was declared but never referenced [declared_but_not_referenced]
+    int current_setpos_index = 9;
+        ^
+
+"./Test_SX.c", line 15861: warning: variable "current_setpos_index" was declared but never referenced [declared_but_not_referenced]
+    int current_setpos_index = 10;
+        ^
+
+"./Test_SX.c", line 15937: warning: variable "current_setpos_index" was declared but never referenced [declared_but_not_referenced]
+    int current_setpos_index = 11;
+        ^
+
+"./Test_SX.c", line 16013: warning: variable "current_setpos_index" was declared but never referenced [declared_but_not_referenced]
+    int current_setpos_index = 12;
+        ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1344: warning: variable "as" was declared but never referenced [declared_but_not_referenced]
+    double as, bs, cs;
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1344: warning: variable "bs" was declared but never referenced [declared_but_not_referenced]
+    double as, bs, cs;
+               ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1344: warning: variable "cs" was declared but never referenced [declared_but_not_referenced]
+    double as, bs, cs;
+                   ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1345: warning: variable "i" was declared but never referenced [declared_but_not_referenced]
+    int i = 0;
+        ^
+
+"./Test_SX.c", line 16956: warning: incompatible redefinition of macro "exit" (declared at line 399 of "mccode-r.h") [bad_macro_redef]
+  #define exit(...) noprintf()
+          ^
+
+"./Test_SX.c", line 16968: warning: Routine "class_Progress_bar_trace" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  void class_Progress_bar_trace(_class_Progress_bar *_comp
+       ^
+
+"./Test_SX.c", line 17049: warning: Routine "class_Source_gen_trace" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  void class_Source_gen_trace(_class_Source_gen *_comp
+       ^
+
+"./Test_SX.c", line 17255: warning: Routine "class_PSD_monitor_trace" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  void class_PSD_monitor_trace(_class_PSD_monitor *_comp
+       ^
+
+"./Test_SX.c", line 17331: warning: Routine "class_Single_crystal_trace" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  void class_Single_crystal_trace(_class_Single_crystal *_comp
+       ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1478: warning: variable "rho_x" was declared but never referenced [declared_but_not_referenced]
+    double rho_x, rho_y, rho_z; /* the vector ki - tau */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1478: warning: variable "rho_y" was declared but never referenced [declared_but_not_referenced]
+    double rho_x, rho_y, rho_z; /* the vector ki - tau */
+                  ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1478: warning: variable "rho_z" was declared but never referenced [declared_but_not_referenced]
+    double rho_x, rho_y, rho_z; /* the vector ki - tau */
+                         ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1479: warning: variable "rho" was declared but never referenced [declared_but_not_referenced]
+    double rho;
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1480: warning: variable "diff" was declared but never referenced [declared_but_not_referenced]
+    double diff;                      /* Deviation from Bragg condition */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1481: warning: variable "ox" was declared but never referenced [declared_but_not_referenced]
+    double ox, oy, oz;                /* Origin of Ewald sphere tangent plane */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1481: warning: variable "oy" was declared but never referenced [declared_but_not_referenced]
+    double ox, oy, oz;                /* Origin of Ewald sphere tangent plane */
+               ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1481: warning: variable "oz" was declared but never referenced [declared_but_not_referenced]
+    double ox, oy, oz;                /* Origin of Ewald sphere tangent plane */
+                   ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1482: warning: variable "b1x" was declared but never referenced [declared_but_not_referenced]
+    double b1x, b1y, b1z;             /* First vector spanning tangent plane */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1482: warning: variable "b1y" was declared but never referenced [declared_but_not_referenced]
+    double b1x, b1y, b1z;             /* First vector spanning tangent plane */
+                ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1482: warning: variable "b1z" was declared but never referenced [declared_but_not_referenced]
+    double b1x, b1y, b1z;             /* First vector spanning tangent plane */
+                     ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1483: warning: variable "b2x" was declared but never referenced [declared_but_not_referenced]
+    double b2x, b2y, b2z;             /* Second vector spanning tangent plane */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1483: warning: variable "b2y" was declared but never referenced [declared_but_not_referenced]
+    double b2x, b2y, b2z;             /* Second vector spanning tangent plane */
+                ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1483: warning: variable "b2z" was declared but never referenced [declared_but_not_referenced]
+    double b2x, b2y, b2z;             /* Second vector spanning tangent plane */
+                     ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1484: warning: variable "n11" was declared but never referenced [declared_but_not_referenced]
+    double n11, n12, n22;             /* 2D Gauss description matrix N */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1484: warning: variable "n12" was declared but never referenced [declared_but_not_referenced]
+    double n11, n12, n22;             /* 2D Gauss description matrix N */
+                ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1484: warning: variable "n22" was declared but never referenced [declared_but_not_referenced]
+    double n11, n12, n22;             /* 2D Gauss description matrix N */
+                     ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1485: warning: variable "det_N" was declared but never referenced [declared_but_not_referenced]
+    double det_N;                     /* Determinant of N */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1486: warning: variable "inv_n11" was declared but never referenced [declared_but_not_referenced]
+    double inv_n11, inv_n12, inv_n22; /* Inverse of N */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1486: warning: variable "inv_n12" was declared but never referenced [declared_but_not_referenced]
+    double inv_n11, inv_n12, inv_n22; /* Inverse of N */
+                    ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1486: warning: variable "inv_n22" was declared but never referenced [declared_but_not_referenced]
+    double inv_n11, inv_n12, inv_n22; /* Inverse of N */
+                             ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1487: warning: variable "l11" was declared but never referenced [declared_but_not_referenced]
+    double l11, l12, l22;             /* Cholesky decomposition L of 1/2*inv(N) */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1487: warning: variable "l12" was declared but never referenced [declared_but_not_referenced]
+    double l11, l12, l22;             /* Cholesky decomposition L of 1/2*inv(N) */
+                ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1487: warning: variable "l22" was declared but never referenced [declared_but_not_referenced]
+    double l11, l12, l22;             /* Cholesky decomposition L of 1/2*inv(N) */
+                     ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1488: warning: variable "det_L" was declared but never referenced [declared_but_not_referenced]
+    double det_L;                     /* Determinant of L */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1489: warning: variable "Bt_D_O_x" was declared but never referenced [declared_but_not_referenced]
+    double Bt_D_O_x, Bt_D_O_y;        /* Temporaries */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1489: warning: variable "Bt_D_O_y" was declared but never referenced [declared_but_not_referenced]
+    double Bt_D_O_x, Bt_D_O_y;        /* Temporaries */
+                     ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1490: warning: variable "y0x" was declared but never referenced [declared_but_not_referenced]
+    double y0x, y0y;                  /* Center of 2D Gauss in plane coordinates */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1490: warning: variable "y0y" was declared but never referenced [declared_but_not_referenced]
+    double y0x, y0y;                  /* Center of 2D Gauss in plane coordinates */
+                ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1491: warning: variable "alpha" was declared but never referenced [declared_but_not_referenced]
+    double alpha;                     /* Offset of 2D Gauss center from 3D center */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1498: warning: variable "tot_xsect" was declared but never referenced [declared_but_not_referenced]
+    double tot_xsect, tot_xlen;       /* Total cross section and length */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1505: warning: variable "theta" was declared but never referenced [declared_but_not_referenced]
+    double theta, phi; /* rotation angles for curved lattice option */
+           ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1505: warning: variable "phi" was declared but never referenced [declared_but_not_referenced]
+    double theta, phi; /* rotation angles for curved lattice option */
+                  ^
+
+"/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp", line 1514: warning: variable "type" was set but never used [set_but_not_used]
+    char type; /* type of last event: t=transmit,c=coherent or i=incoherent */
+         ^
+
+"./Test_SX.c", line 17879: warning: Routine "class_PSD_monitor_4PI_trace" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  void class_PSD_monitor_4PI_trace(_class_PSD_monitor_4PI *_comp
+       ^
+
+"./Test_SX.c", line 17962: warning: Routine "class_Beamstop_trace" will be treated as sequential because its "routine" directive doesn't specify a level of parallelism [no_routine_type]
+  void class_Beamstop_trace(_class_Beamstop *_comp
+       ^
+
+"./Test_SX.c", line 18534: warning: variable "_particle_save" was declared but never referenced [declared_but_not_referenced]
+        _class_particle _particle_save;
+                        ^
+
+"./Test_SX.c", line 18547: warning: variable "_particle" was declared but never referenced [declared_but_not_referenced]
+        _class_particle* _particle = &_particle_local;
+                         ^
+
+"./Test_SX.c", line 18548: warning: variable "_particle_save" was declared but never referenced [declared_but_not_referenced]
+        _class_particle _particle_save;
+                        ^
+
+"./Test_SX.c", line 18758: warning: variable "_particle" was declared but never referenced [declared_but_not_referenced]
+        _class_particle* _particle = &_particle_local;
+                         ^
+
+"./Test_SX.c", line 18759: warning: variable "_particle_save" was declared but never referenced [declared_but_not_referenced]
+        _class_particle _particle_save;
+                        ^
+
+"mccode_main.c", line 7: warning: variable "t" was declared but never referenced [declared_but_not_referenced]
+    time_t  t;
+            ^
+
+"mccode_main.c", line 8: warning: variable "ct" was set but never used [set_but_not_used]
+    clock_t ct;
+            ^
+
+mcgenstate:
+    104, Generating acc routine seq
+         Generating NVIDIA GPU code
+particle_getvar:
+    118, Generating acc routine seq
+         Generating NVIDIA GPU code
+particle_getvar_void:
+    151, Generating acc routine seq
+         Generating NVIDIA GPU code
+particle_setvar_void:
+    176, Generating acc routine seq
+         Generating NVIDIA GPU code
+particle_setvar_void_array:
+    199, Generating acc routine seq
+         Generating NVIDIA GPU code
+particle_restore:
+    210, Generating acc routine seq
+         Generating NVIDIA GPU code
+particle_getuservar_byid:
+    219, Generating acc routine seq
+         Generating NVIDIA GPU code
+particle_uservar_init:
+    230, Generating acc routine seq
+         Generating NVIDIA GPU code
+noprintf:
+    237, include "mccode-r.c"
+         136, Generating acc routine seq
+              Generating NVIDIA GPU code
+str_comp:
+    237, include "mccode-r.c"
+         140, Generating acc routine seq
+              Generating NVIDIA GPU code
+str_len:
+    237, include "mccode-r.c"
+         149, Generating acc routine seq
+              Generating NVIDIA GPU code
+all_unset:
+    237, include "mccode-r.c"
+all_set:
+    237, include "mccode-r.c"
+any_unset:
+    237, include "mccode-r.c"
+any_set:
+    237, include "mccode-r.c"
+create_iarr2d:
+    237, include "mccode-r.c"
+create_iarr3d:
+    237, include "mccode-r.c"
+create_darr2d:
+    237, include "mccode-r.c"
+create_darr3d:
+    237, include "mccode-r.c"
+mc_MPI_Sum:
+    237, include "mccode-r.c"
+mc_MPI_Send:
+    237, include "mccode-r.c"
+mc_MPI_Recv:
+    237, include "mccode-r.c"
+mcparmprinter_string:
+    237, include "mccode-r.c"
+strcasestr:
+    237, include "mccode-r.c"
+strcasecmp:
+    237, include "mccode-r.c"
+stracpy:
+    237, include "mccode-r.c"
+mcdetector_statistics:
+    237, include "mccode-r.c"
+detector_import:
+    237, include "mccode-r.c"
+mcget_ncount:
+    237, include "mccode-r.c"
+        4325, Generating acc routine seq
+              Generating NVIDIA GPU code
+mcdis_dashed_line:
+    237, include "mccode-r.c"
+mcdis_multiline:
+    237, include "mccode-r.c"
+mcdis_Circle:
+    237, include "mccode-r.c"
+mcdis_legacy_cylinder:
+    237, include "mccode-r.c"
+mcdis_cylinder:
+    237, include "mccode-r.c"
+mcdis_polygon:
+    237, include "mccode-r.c"
+coords_set:
+    237, include "mccode-r.c"
+        4813, Generating acc routine seq
+              Generating NVIDIA GPU code
+coords_get:
+    237, include "mccode-r.c"
+        4824, Generating acc routine seq
+              Generating NVIDIA GPU code
+coords_add:
+    237, include "mccode-r.c"
+        4833, Generating acc routine seq
+              Generating NVIDIA GPU code
+coords_sub:
+    237, include "mccode-r.c"
+        4845, Generating acc routine seq
+              Generating NVIDIA GPU code
+coords_neg:
+    237, include "mccode-r.c"
+        4857, Generating acc routine seq
+              Generating NVIDIA GPU code
+coords_scale:
+    237, include "mccode-r.c"
+        4867, Generating acc routine seq
+              Generating NVIDIA GPU code
+coords_sp:
+    237, include "mccode-r.c"
+        4877, Generating acc routine seq
+              Generating NVIDIA GPU code
+coords_xp:
+    237, include "mccode-r.c"
+        4885, Generating acc routine seq
+              Generating NVIDIA GPU code
+coords_len:
+    237, include "mccode-r.c"
+        4895, Generating acc routine seq
+              Generating NVIDIA GPU code
+coords_print:
+    237, include "mccode-r.c"
+        4917, Generating acc routine seq
+              Generating NVIDIA GPU code
+coords_norm:
+    237, include "mccode-r.c"
+        4924, Generating acc routine seq
+              Generating NVIDIA GPU code
+rot_set_rotation:
+    237, include "mccode-r.c"
+        4970, Generating acc routine seq
+              Generating NVIDIA GPU code
+rot_test_identity:
+    237, include "mccode-r.c"
+        5005, Generating acc routine seq
+              Generating NVIDIA GPU code
+rot_mul:
+    237, include "mccode-r.c"
+        5016, Generating acc routine seq
+              Generating NVIDIA GPU code
+rot_copy:
+    237, include "mccode-r.c"
+        5033, Generating acc routine seq
+              Generating NVIDIA GPU code
+rot_transpose:
+    237, include "mccode-r.c"
+        5044, Generating acc routine seq
+              Generating NVIDIA GPU code
+rot_apply:
+    237, include "mccode-r.c"
+        5060, Generating acc routine seq
+              Generating NVIDIA GPU code
+vec_prod_func:
+    237, include "mccode-r.c"
+        5089, Generating acc routine seq
+              Generating NVIDIA GPU code
+scalar_prod:
+    237, include "mccode-r.c"
+        5100, Generating acc routine seq
+              Generating NVIDIA GPU code
+norm_func:
+    237, include "mccode-r.c"
+        5104, Generating acc routine seq
+              Generating NVIDIA GPU code
+funnel_compact:
+    237, include "mccode-r.c"
+        5132, Generating present(save[:buffer_len],particles[:buffer_len])
+              Generating copy(L) [if not already present]
+              Generating implicit firstprivate(len,i)
+              Generating NVIDIA GPU code
+            5134, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+funnel_split_expand:
+    237, include "mccode-r.c"
+        5147, Generating present(save[:buffer_len],particles[:buffer_len])
+              Generating implicit firstprivate(L,m,t)
+              Generating NVIDIA GPU code
+            5149, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+            5157, #pragma acc loop seq
+        5149, Generating implicit firstprivate(first,N)
+mccoordschange:
+    237, include "mccode-r.c"
+        5187, Generating acc routine seq
+              Generating NVIDIA GPU code
+mccoordschange_polarisation:
+    237, include "mccode-r.c"
+        5218, Generating acc routine seq
+              Generating NVIDIA GPU code
+normal_vec:
+    237, include "mccode-r.c"
+        5235, Generating acc routine seq
+              Generating NVIDIA GPU code
+solve_2nd_order:
+    237, include "mccode-r.c"
+        5334, Generating acc routine seq
+              Generating NVIDIA GPU code
+_randvec_target_circle:
+    237, include "mccode-r.c"
+        5419, Generating acc routine seq
+              Generating NVIDIA GPU code
+_randvec_target_rect_angular:
+    237, include "mccode-r.c"
+        5485, Generating acc routine seq
+              Generating NVIDIA GPU code
+_randvec_target_rect_real:
+    237, include "mccode-r.c"
+        5562, Generating acc routine seq
+              Generating NVIDIA GPU code
+mt_srandom:
+    237, include "mccode-r.c"
+init_by_array:
+    237, include "mccode-r.c"
+mt_random:
+    237, include "mccode-r.c"
+kiss_srandom:
+    237, include "mccode-r.c"
+        5834, Generating acc routine seq
+              Generating NVIDIA GPU code
+kiss_random:
+    237, include "mccode-r.c"
+        5846, Generating acc routine seq
+              Generating NVIDIA GPU code
+_hash:
+    237, include "mccode-r.c"
+        5878, Generating acc routine seq
+              Generating NVIDIA GPU code
+_randnorm:
+    237, include "mccode-r.c"
+_randnorm2:
+    237, include "mccode-r.c"
+        5919, Generating acc routine seq
+              Generating NVIDIA GPU code
+_randtriangle:
+    237, include "mccode-r.c"
+        5930, Generating acc routine seq
+              Generating NVIDIA GPU code
+_rand01:
+    237, include "mccode-r.c"
+        5935, Generating acc routine seq
+              Generating NVIDIA GPU code
+_rand01_opague:
+    237, include "mccode-r.c"
+        5942, Generating acc routine seq
+              Generating NVIDIA GPU code
+_randpm1:
+    237, include "mccode-r.c"
+        5953, Generating acc routine seq
+              Generating NVIDIA GPU code
+_rand0max:
+    237, include "mccode-r.c"
+        5961, Generating acc routine seq
+              Generating NVIDIA GPU code
+_randminmax:
+    237, include "mccode-r.c"
+        5968, Generating acc routine seq
+              Generating NVIDIA GPU code
+mcreadparams:
+    237, include "mccode-r.c"
+mcparseoptions:
+    237, include "mccode-r.c"
+mcsetstate:
+    237, include "mcstas-r.c"
+          43, Generating acc routine seq
+              Generating NVIDIA GPU code
+mcgetstate:
+    237, include "mcstas-r.c"
+          83, Generating acc routine seq
+              Generating NVIDIA GPU code
+inside_rectangle:
+    237, include "mcstas-r.c"
+         157, Generating acc routine seq
+              Generating NVIDIA GPU code
+box_intersect:
+    237, include "mcstas-r.c"
+         174, Generating acc routine seq
+              Generating NVIDIA GPU code
+cylinder_intersect:
+    237, include "mcstas-r.c"
+         289, Generating acc routine seq
+              Generating NVIDIA GPU code
+sphere_intersect:
+    237, include "mcstas-r.c"
+         344, Generating acc routine seq
+              Generating NVIDIA GPU code
+Table_Index:
+    237, include "read_table-lib.c"
+         839, Generating acc routine seq
+              Generating NVIDIA GPU code
+Table_Value_Index:
+    237, include "read_table-lib.c"
+         924, Generating acc routine seq
+              Generating NVIDIA GPU code
+Table_Value:
+    237, include "read_table-lib.c"
+         985, Generating acc routine seq
+              Generating NVIDIA GPU code
+Table_Value2d:
+    237, include "read_table-lib.c"
+        1039, Generating acc routine seq
+              Generating NVIDIA GPU code
+Table_Info:
+    237, include "read_table-lib.c"
+Table_Init:
+    237, include "read_table-lib.c"
+Table_Stat:
+    237, include "read_table-lib.c"
+Table_Read_Array:
+    237, include "read_table-lib.c"
+Table_ParseHeader_backend:
+    237, include "read_table-lib.c"
+Table_Interp1d:
+    237, include "read_table-lib.c"
+        1526, Generating acc routine seq
+              Generating NVIDIA GPU code
+Table_Interp1d_nearest:
+    237, include "read_table-lib.c"
+        1542, Generating acc routine seq
+              Generating NVIDIA GPU code
+Table_Interp2d:
+    237, include "read_table-lib.c"
+        1560, Generating acc routine seq
+              Generating NVIDIA GPU code
+SG_Maxwell:
+    237, include "Source_gen.comp"
+         174, Generating acc routine seq
+              Generating NVIDIA GPU code
+mccode_mesh_intersect:
+    237, include "mccode-mesh-lib.c"
+        2012, Generating acc routine seq
+              Generating NVIDIA GPU code
+mccode_mesh_intersect_gravity:
+    237, include "mccode-mesh-lib.c"
+        2281, Generating acc routine seq
+              Generating NVIDIA GPU code
+mccode_mesh_inside:
+    237, include "mccode-mesh-lib.c"
+        2317, Generating acc routine seq
+              Generating NVIDIA GPU code
+mccode_mesh_entry_exit:
+    237, include "mccode-mesh-lib.c"
+        2339, Generating acc routine seq
+              Generating NVIDIA GPU code
+mccode_mesh_face_prop:
+    237, include "mccode-mesh-lib.c"
+        2383, Generating acc routine seq
+              Generating NVIDIA GPU code
+mccode_mesh_display:
+    237, include "mccode-mesh-lib.c"
+SX_list_compare:
+    237, include "Single_crystal.comp"
+         388, Generating acc routine seq
+              Generating NVIDIA GPU code
+mccode_eval_ncrystal_xstable:
+    237, include "mccode-ncrystal-lib.c"
+         299, Generating acc routine seq
+              Generating NVIDIA GPU code
+hkl_search:
+    237, include "Single_crystal.comp"
+        1146, Generating acc routine seq
+              Generating NVIDIA GPU code
+hkl_select:
+    237, include "Single_crystal.comp"
+        1256, Generating acc routine seq
+              Generating NVIDIA GPU code
+randrotate:
+    237, include "Single_crystal.comp"
+        1272, Generating acc routine seq
+              Generating NVIDIA GPU code
+randderotate:
+    237, include "Single_crystal.comp"
+        1281, Generating acc routine seq
+              Generating NVIDIA GPU code
+PGrotate:
+    237, include "Single_crystal.comp"
+        1290, Generating acc routine seq
+              Generating NVIDIA GPU code
+PGderotate:
+    237, include "Single_crystal.comp"
+        1301, Generating acc routine seq
+              Generating NVIDIA GPU code
+vec_rotate_2d:
+    237, include "Single_crystal.comp"
+        1313, Generating acc routine seq
+              Generating NVIDIA GPU code
+init:
+    237, include "Test_SX.instr"
+          56, Generating update device(DirectBeam)
+    237, include "Test_SX.c"
+       16926, Generating update device(_Full_mon_var,_SX_var,_PSDBS_var,_sample_cradle_var,_instrument_var,_PSD_var,_BeamStop_var,_Sph_mon_var,_Origin_var,_Sph_inc_var,_Source_var,_Sph_coh_var,_Sph_tun_var)
+class_Progress_bar_trace:
+    237, include "Test_SX.c"
+       16969, Generating acc routine seq
+              Generating NVIDIA GPU code
+class_Source_gen_trace:
+    237, include "Test_SX.c"
+       17050, Generating acc routine seq
+              Generating NVIDIA GPU code
+class_PSD_monitor_trace:
+    237, include "Test_SX.c"
+       17256, Generating acc routine seq
+              Generating NVIDIA GPU code
+class_Single_crystal_trace:
+    237, include "Test_SX.c"
+       17332, Generating acc routine seq
+              Generating NVIDIA GPU code
+class_PSD_monitor_4PI_trace:
+    237, include "Test_SX.c"
+       17880, Generating acc routine seq
+              Generating NVIDIA GPU code
+class_Beamstop_trace:
+    237, include "Test_SX.c"
+       17963, Generating acc routine seq
+              Generating NVIDIA GPU code
+raytrace_all_funnel:
+    237, include "Test_SX.c"
+       18443, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18446, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18446, Generating implicit firstprivate(cloop,_particle,gpu_innerloop,loops,mpi_node_rank,seed)
+       18455, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18460, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18455, Local memory used for _particle_save,_particle_local,.inl_.inl_c_2844_20683,.inl_.inl_.inl_b_2829_2850_20688,.inl_.inl_.inl_.X2527_2828_2849_20687,.inl_.inl_b_2840_20682,.inl_.inl_c_2836_20676,.inl_.inl_.inl_.X2527_2828_2860_20698,.inl_.inl_.X2527_2834_20673,.inl_.inl_b_2835_20674,.inl_.X2511_20660,.inl_.inl_b_2851_20693,.inl_c_20657,.inl_.inl_.inl_b_2829_2861_20699,.inl_.inl_.X2511_2839_20677,.inl_a_20652,.inl_.X2509_20656,.inl_.X2510_20665,.inl_b_20666,.inl_.inl_c_2855_20694,.inl_c_20668
+       18481, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18483, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18481, Local memory used for _particle_save,_particle_local,.inl_.inl_c_2844_20735,.inl_.inl_.inl_b_2829_2850_20740,.inl_.inl_.inl_.X2527_2828_2849_20739,.inl_.inl_b_2840_20734,.inl_.inl_c_2836_20728,.inl_.inl_.inl_.X2527_2828_2860_20750,.inl_.inl_.X2527_2834_20725,.inl_.inl_b_2835_20726,.inl_.X2511_20712,.inl_.inl_b_2851_20745,.inl_c_20709,.inl_.inl_.inl_b_2829_2861_20751,.inl_.inl_.X2511_2839_20729,.inl_a_20704,.inl_.X2509_20708,.inl_.X2510_20717,.inl_b_20718,.inl_.inl_c_2855_20746,.inl_c_20720
+       18505, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18507, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18505, Local memory used for _particle_save,_particle_local,.inl_.inl_c_2844_20785,.inl_.inl_.inl_b_2829_2850_20790,.inl_.inl_.inl_.X2527_2828_2849_20789,.inl_.inl_b_2840_20784,.inl_.inl_c_2836_20778,.inl_.inl_.inl_.X2527_2828_2860_20800,.inl_.inl_.X2527_2834_20775,.inl_.inl_b_2835_20776,.inl_.X2511_20762,.inl_.inl_b_2851_20795,.inl_c_20759,.inl_.inl_.inl_b_2829_2861_20801,.inl_.inl_.X2511_2839_20779,.inl_a_20754,.inl_.X2509_20758,.inl_.X2510_20767,.inl_b_20768,.inl_.inl_c_2855_20796,.inl_c_20770
+       18529, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18531, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18529, Local memory used for _particle_local
+       18543, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18545, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18543, Local memory used for _particle_local
+       18557, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18560, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18557, Local memory used for _particle_save,_particle_local,.inl_.inl_c_2844_20835,.inl_.inl_.inl_b_2829_2850_20840,.inl_.inl_.inl_.X2527_2828_2849_20839,.inl_.inl_b_2840_20834,.inl_.inl_c_2836_20828,.inl_.inl_.inl_.X2527_2828_2860_20850,.inl_.inl_.X2527_2834_20825,.inl_.inl_b_2835_20826,.inl_.X2511_20812,.inl_.inl_b_2851_20845,.inl_c_20809,.inl_.inl_.inl_b_2829_2861_20851,.inl_.inl_.X2511_2839_20829,.inl_a_20804,.inl_.X2509_20808,.inl_.X2510_20817,.inl_b_20818,.inl_.inl_c_2855_20846,.inl_c_20820
+       18581, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18583, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18581, Local memory used for _particle_save,_particle_local,.inl_.inl_c_2844_20885,.inl_.inl_.inl_b_2829_2850_20890,.inl_.inl_.inl_.X2527_2828_2849_20889,.inl_.inl_b_2840_20884,.inl_.inl_c_2836_20878,.inl_.inl_.inl_.X2527_2828_2860_20900,.inl_.inl_.X2527_2834_20875,.inl_.inl_b_2835_20876,.inl_.X2511_20862,.inl_.inl_b_2851_20895,.inl_c_20859,.inl_.inl_.inl_b_2829_2861_20901,.inl_.inl_.X2511_2839_20879,.inl_a_20854,.inl_.X2509_20858,.inl_.X2510_20867,.inl_b_20868,.inl_.inl_c_2855_20896,.inl_c_20870
+       18605, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18607, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18605, Local memory used for _particle_save,_particle_local,.inl_.inl_c_2844_20959,.inl_.inl_.inl_b_2829_2850_20964,.inl_.inl_.inl_.X2527_2828_2849_20963,.inl_.inl_b_2840_20958,.inl_.inl_c_2836_20952,.inl_.inl_.inl_.X2527_2828_2860_20974,.inl_.inl_.X2527_2834_20949,.inl_.inl_b_2835_20950,.inl_.X2511_20936,.inl_.inl_b_2851_20969,.inl_c_20933,.inl_.inl_.inl_b_2829_2861_20975,.inl_.inl_.X2511_2839_20953,.inl_a_20928,.inl_.X2509_20932,.inl_.X2510_20941,.inl_b_20942,.inl_.inl_c_2855_20970,.inl_c_20944
+       18630, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18632, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18630, Local memory used for _particle_save,_particle_local,.inl_.inl_c_2844_21033,.inl_.inl_.inl_b_2829_2850_21038,.inl_.inl_.inl_.X2527_2828_2849_21037,.inl_.inl_b_2840_21032,.inl_.inl_c_2836_21026,.inl_.inl_.inl_.X2527_2828_2860_21048,.inl_.inl_.X2527_2834_21023,.inl_.inl_b_2835_21024,.inl_.X2511_21010,.inl_.inl_b_2851_21043,.inl_c_21007,.inl_.inl_.inl_b_2829_2861_21049,.inl_.inl_.X2511_2839_21027,.inl_a_21002,.inl_.X2509_21006,.inl_.X2510_21015,.inl_b_21016,.inl_.inl_c_2855_21044,.inl_c_21018
+       18655, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18657, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18655, Local memory used for _particle_save,_particle_local,.inl_.inl_c_2844_21083,.inl_.inl_.inl_b_2829_2850_21088,.inl_.inl_.inl_.X2527_2828_2849_21087,.inl_.inl_b_2840_21082,.inl_.inl_c_2836_21076,.inl_.inl_.inl_.X2527_2828_2860_21098,.inl_.inl_.X2527_2834_21073,.inl_.inl_b_2835_21074,.inl_.X2511_21060,.inl_.inl_b_2851_21093,.inl_c_21057,.inl_.inl_.inl_b_2829_2861_21099,.inl_.inl_.X2511_2839_21077,.inl_a_21052,.inl_.X2509_21056,.inl_.X2510_21065,.inl_b_21066,.inl_.inl_c_2855_21094,.inl_c_21068
+       18680, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18682, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18680, Local memory used for _particle_save,_particle_local,.inl_.inl_c_2844_21133,.inl_.inl_.inl_b_2829_2850_21138,.inl_.inl_.inl_.X2527_2828_2849_21137,.inl_.inl_b_2840_21132,.inl_.inl_c_2836_21126,.inl_.inl_.inl_.X2527_2828_2860_21148,.inl_.inl_.X2527_2834_21123,.inl_.inl_b_2835_21124,.inl_.X2511_21110,.inl_.inl_b_2851_21143,.inl_c_21107,.inl_.inl_.inl_b_2829_2861_21149,.inl_.inl_.X2511_2839_21127,.inl_a_21102,.inl_.X2509_21106,.inl_.X2510_21115,.inl_b_21116,.inl_.inl_c_2855_21144,.inl_c_21118
+       18704, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18706, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18704, Local memory used for _particle_save,_particle_local,.inl_.inl_c_2844_21207,.inl_.inl_.inl_b_2829_2850_21212,.inl_.inl_.inl_.X2527_2828_2849_21211,.inl_.inl_b_2840_21206,.inl_.inl_c_2836_21200,.inl_.inl_.inl_.X2527_2828_2860_21222,.inl_.inl_.X2527_2834_21197,.inl_.inl_b_2835_21198,.inl_.X2511_21184,.inl_.inl_b_2851_21217,.inl_c_21181,.inl_.inl_.inl_b_2829_2861_21223,.inl_.inl_.X2511_2839_21201,.inl_a_21176,.inl_.X2509_21180,.inl_.X2510_21189,.inl_b_21190,.inl_.inl_c_2855_21218,.inl_c_21192
+       18729, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18731, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18729, Local memory used for _particle_save,_particle_local,.inl_.inl_c_2844_21281,.inl_.inl_.inl_b_2829_2850_21286,.inl_.inl_.inl_.X2527_2828_2849_21285,.inl_.inl_b_2840_21280,.inl_.inl_c_2836_21274,.inl_.inl_.inl_.X2527_2828_2860_21296,.inl_.inl_.X2527_2834_21271,.inl_.inl_b_2835_21272,.inl_.X2511_21258,.inl_.inl_b_2851_21291,.inl_c_21255,.inl_.inl_.inl_b_2829_2861_21297,.inl_.inl_.X2511_2839_21275,.inl_a_21250,.inl_.X2509_21254,.inl_.X2510_21263,.inl_b_21264,.inl_.inl_c_2855_21292,.inl_c_21266
+       18754, Generating present(particles[:livebatchsize])
+              Generating implicit firstprivate(livebatchsize)
+              Generating NVIDIA GPU code
+           18756, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+       18754, Local memory used for _particle_local
+finally:
+    237, include "Test_SX.c"
+       19304, Generating update self(_Full_mon_var,_SX_var,_PSDBS_var,_instrument_var,_sample_cradle_var,_PSD_var,_BeamStop_var,_Sph_mon_var,_Origin_var,_Sph_inc_var,_Source_var,_Sph_coh_var,_Sph_tun_var)
+mcdis_rotated_box:
+    237, include "mccode-r.c"
+    237, include "mcstas-r.c"
+    237, include "read_table-lib.c"
+    237, include "Single_crystal.comp"
+    237, include "mccode-ncrystal-lib.c"
+    237, include "Test_SX.instr"
+mcenabletrace:
+    237, include "mccode-r.c"
+        6089, Generating update device(mcdotrace)
+    237, include "mcstas-r.c"
+    237, include "read_table-lib.c"
+    237, include "Single_crystal.comp"
+    237, include "mccode-ncrystal-lib.c"
+    237, include "Test_SX.instr"
+mccode_mesh_load:
+    237, include "mccode-mesh-lib.c"
+    237, include "Single_crystal.comp"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+mccode_mesh_trace_gravity:
+    237, include "mccode-mesh-lib.c"
+        2191, Generating acc routine seq
+              Generating NVIDIA GPU code
+    237, include "Single_crystal.comp"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+mccode_mesh_append:
+    237, include "mccode-mesh-lib.c"
+    237, include "Single_crystal.comp"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+mccode_ncrystal_addbraggedges:
+    237, include "mccode-ncrystal-lib.c"
+    237, include "Test_SX.instr"
+mccode_mesh_read_off:
+    237, include "mccode-mesh-lib.c"
+    237, include "Single_crystal.comp"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+mccode_mesh_read_stl:
+    237, include "mccode-mesh-lib.c"
+    237, include "Single_crystal.comp"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+mccode_mesh_read_ply:
+    237, include "mccode-mesh-lib.c"
+    237, include "Single_crystal.comp"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+mccode_mesh_triangulate:
+    237, include "mccode-mesh-lib.c"
+    237, include "Single_crystal.comp"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+mccode_mesh_build_bvh:
+    237, include "mccode-mesh-lib.c"
+    237, include "Single_crystal.comp"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+mccode_mesh_tri_hit_gravity:
+    237, include "mccode-mesh-lib.c"
+        2150, Generating acc routine seq
+              Generating NVIDIA GPU code
+    237, include "Single_crystal.comp"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+    237, include "Test_SX.c"
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18754_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18729_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18704_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18680_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18655_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18630_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18605_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18581_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18557_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18543_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18529_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18505_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18481_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18455_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_11__Test_SX_c_raytrace_all_funnel_18443_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_10mccode_r_c_funnel_split_expand_5147_gpu' with  128 of maxrregcount option
+ptxas info    : Overriding maximum register limit 256 for '_10mccode_r_c_funnel_compact_5132_gpu' with  128 of maxrregcount option
+ptxas info    : 6816 bytes gmem
+ptxas info    : Function properties for __internal_trig_reduction_slowpathd
+    40 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 6.179 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18754_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18754_gpu
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 4 registers, used 0 barriers
+ptxas info    : Compile time = 0.526 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18729_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18729_gpu
+    88 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 112 registers, used 1 barriers
+ptxas info    : Compile time = 29.767 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18704_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18704_gpu
+    88 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 112 registers, used 1 barriers
+ptxas info    : Compile time = 29.110 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18680_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18680_gpu
+    88 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 112 registers, used 1 barriers
+ptxas info    : Compile time = 28.868 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18655_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18655_gpu
+    88 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 110 registers, used 1 barriers
+ptxas info    : Compile time = 28.961 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18630_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18630_gpu
+    88 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 114 registers, used 1 barriers
+ptxas info    : Compile time = 33.703 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18605_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18605_gpu
+    88 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 112 registers, used 1 barriers
+ptxas info    : Compile time = 29.153 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18581_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18581_gpu
+    88 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 112 registers, used 1 barriers
+ptxas info    : Compile time = 28.675 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18557_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18557_gpu
+    21984 bytes stack frame, 1840 bytes spill stores, 1424 bytes spill loads
+ptxas info    : Used 128 registers, used 1 barriers
+ptxas info    : Compile time = 384.019 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18543_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18543_gpu
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 4 registers, used 0 barriers
+ptxas info    : Compile time = 0.543 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18529_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18529_gpu
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 14 registers, used 0 barriers
+ptxas info    : Compile time = 1.703 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18505_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18505_gpu
+    88 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 114 registers, used 1 barriers
+ptxas info    : Compile time = 34.741 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18481_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18481_gpu
+    2328 bytes stack frame, 8 bytes spill stores, 8 bytes spill loads
+ptxas info    : Used 128 registers, used 1 barriers
+ptxas info    : Compile time = 265.340 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18455_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18455_gpu
+    88 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 100 registers, used 1 barriers
+ptxas info    : Compile time = 9.862 ms
+ptxas info    : Compiling entry function '_11__Test_SX_c_raytrace_all_funnel_18443_gpu' for 'sm_90'
+ptxas info    : Function properties for _11__Test_SX_c_raytrace_all_funnel_18443_gpu
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 26 registers, used 1 barriers
+ptxas info    : Compile time = 4.251 ms
+ptxas info    : Function properties for class_Beamstop_trace
+    120 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 20.996 ms
+ptxas info    : Function properties for class_PSD_monitor_4PI_trace
+    120 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 21.213 ms
+ptxas info    : Function properties for class_Single_crystal_trace
+    21960 bytes stack frame, 388 bytes spill stores, 452 bytes spill loads
+ptxas info    : Compile time = 355.592 ms
+ptxas info    : Function properties for class_PSD_monitor_trace
+    120 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 26.329 ms
+ptxas info    : Function properties for class_Source_gen_trace
+    2336 bytes stack frame, 1868 bytes spill stores, 1860 bytes spill loads
+ptxas info    : Compile time = 324.066 ms
+ptxas info    : Function properties for class_Progress_bar_trace
+    88 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 3.987 ms
+ptxas info    : Function properties for vec_rotate_2d
+    8 bytes stack frame, 8 bytes spill stores, 8 bytes spill loads
+ptxas info    : Compile time = 2.722 ms
+ptxas info    : Function properties for PGderotate
+    40 bytes stack frame, 40 bytes spill stores, 40 bytes spill loads
+ptxas info    : Compile time = 6.049 ms
+ptxas info    : Function properties for PGrotate
+    40 bytes stack frame, 40 bytes spill stores, 40 bytes spill loads
+ptxas info    : Compile time = 6.034 ms
+ptxas info    : Function properties for randderotate
+    8 bytes stack frame, 8 bytes spill stores, 8 bytes spill loads
+ptxas info    : Compile time = 6.745 ms
+ptxas info    : Function properties for randrotate
+    8 bytes stack frame, 8 bytes spill stores, 8 bytes spill loads
+ptxas info    : Compile time = 6.675 ms
+ptxas info    : Function properties for hkl_select
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 5.516 ms
+ptxas info    : Function properties for hkl_search
+    96 bytes stack frame, 96 bytes spill stores, 96 bytes spill loads
+ptxas info    : Compile time = 22.305 ms
+ptxas info    : Function properties for mccode_eval_ncrystal_xstable
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 4.523 ms
+ptxas info    : Function properties for SX_list_compare
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.596 ms
+ptxas info    : Function properties for mccode_mesh_face_prop
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.300 ms
+ptxas info    : Function properties for mccode_mesh_entry_exit
+    3112 bytes stack frame, 132 bytes spill stores, 132 bytes spill loads
+ptxas info    : Compile time = 86.420 ms
+ptxas info    : Function properties for mccode_mesh_inside
+    336 bytes stack frame, 72 bytes spill stores, 72 bytes spill loads
+ptxas info    : Compile time = 50.017 ms
+ptxas info    : Function properties for mccode_mesh_intersect_gravity
+    904 bytes stack frame, 256 bytes spill stores, 256 bytes spill loads
+ptxas info    : Compile time = 153.408 ms
+ptxas info    : Function properties for mccode_mesh_intersect
+    416 bytes stack frame, 128 bytes spill stores, 128 bytes spill loads
+ptxas info    : Compile time = 26.821 ms
+ptxas info    : Function properties for SG_Maxwell
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 3.866 ms
+ptxas info    : Function properties for Table_Interp2d
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 4.088 ms
+ptxas info    : Function properties for Table_Interp1d_nearest
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.755 ms
+ptxas info    : Function properties for Table_Interp1d
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 2.006 ms
+ptxas info    : Function properties for Table_Value2d
+    1192 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 32.938 ms
+ptxas info    : Function properties for Table_Value
+    1192 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 53.311 ms
+ptxas info    : Function properties for Table_Index
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 2.197 ms
+ptxas info    : Function properties for sphere_intersect
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 4.225 ms
+ptxas info    : Function properties for cylinder_intersect
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 7.809 ms
+ptxas info    : Function properties for box_intersect
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 7.742 ms
+ptxas info    : Function properties for inside_rectangle
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.993 ms
+ptxas info    : Function properties for mcgetstate
+    160 bytes stack frame, 156 bytes spill stores, 156 bytes spill loads
+ptxas info    : Compile time = 17.406 ms
+ptxas info    : Function properties for mcsetstate
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 8.706 ms
+ptxas info    : Function properties for _randminmax
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 3.408 ms
+ptxas info    : Function properties for _rand0max
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 3.308 ms
+ptxas info    : Function properties for _randpm1
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.773 ms
+ptxas info    : Function properties for _rand01_opague
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.739 ms
+ptxas info    : Function properties for _rand01
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.743 ms
+ptxas info    : Function properties for _randtriangle
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 3.472 ms
+ptxas info    : Function properties for _randnorm2
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 6.651 ms
+ptxas info    : Function properties for _hash
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.880 ms
+ptxas info    : Function properties for kiss_random
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.688 ms
+ptxas info    : Function properties for kiss_srandom
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.890 ms
+ptxas info    : Function properties for _randvec_target_rect_real
+    56 bytes stack frame, 52 bytes spill stores, 52 bytes spill loads
+ptxas info    : Compile time = 35.777 ms
+ptxas info    : Function properties for _randvec_target_rect_angular
+    40 bytes stack frame, 40 bytes spill stores, 40 bytes spill loads
+ptxas info    : Compile time = 35.759 ms
+ptxas info    : Function properties for _randvec_target_circle
+    40 bytes stack frame, 40 bytes spill stores, 40 bytes spill loads
+ptxas info    : Compile time = 24.057 ms
+ptxas info    : Function properties for solve_2nd_order
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 6.004 ms
+ptxas info    : Function properties for normal_vec
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 7.199 ms
+ptxas info    : Function properties for mccoordschange_polarisation
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.491 ms
+ptxas info    : Function properties for mccoordschange
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 5.920 ms
+ptxas info    : Compiling entry function '_10mccode_r_c_funnel_split_expand_5147_gpu' for 'sm_90'
+ptxas info    : Function properties for _10mccode_r_c_funnel_split_expand_5147_gpu
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 88 registers, used 0 barriers
+ptxas info    : Compile time = 8.292 ms
+ptxas info    : Compiling entry function '_10mccode_r_c_funnel_compact_5132_gpu' for 'sm_90'
+ptxas info    : Function properties for _10mccode_r_c_funnel_compact_5132_gpu
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 26 registers, used 1 barriers
+ptxas info    : Compile time = 3.825 ms
+ptxas info    : Function properties for norm_func
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 3.867 ms
+ptxas info    : Function properties for scalar_prod
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.723 ms
+ptxas info    : Function properties for vec_prod_func
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.913 ms
+ptxas info    : Function properties for rot_apply
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 3.909 ms
+ptxas info    : Function properties for rot_transpose
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.008 ms
+ptxas info    : Function properties for rot_copy
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.951 ms
+ptxas info    : Function properties for rot_mul
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 4.189 ms
+ptxas info    : Function properties for rot_test_identity
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.824 ms
+ptxas info    : Function properties for rot_set_rotation
+    8 bytes stack frame, 8 bytes spill stores, 8 bytes spill loads
+ptxas info    : Compile time = 6.283 ms
+ptxas info    : Function properties for coords_norm
+    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads
+ptxas info    : Compile time = 3.694 ms
+ptxas info    : Function properties for coords_print
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.485 ms
+ptxas info    : Function properties for coords_len
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 3.265 ms
+ptxas info    : Function properties for coords_xp
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 4.728 ms
+ptxas info    : Function properties for coords_sp
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 3.811 ms
+ptxas info    : Function properties for coords_scale
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 3.049 ms
+ptxas info    : Function properties for coords_neg
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 3.019 ms
+ptxas info    : Function properties for coords_sub
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 4.722 ms
+ptxas info    : Function properties for coords_add
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 4.740 ms
+ptxas info    : Function properties for coords_get
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 3.041 ms
+ptxas info    : Function properties for coords_set
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.215 ms
+ptxas info    : Function properties for mcget_ncount
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.687 ms
+ptxas info    : Function properties for str_len
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.302 ms
+ptxas info    : Function properties for str_comp
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.497 ms
+ptxas info    : Function properties for noprintf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.536 ms
+ptxas info    : Function properties for particle_uservar_init
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.623 ms
+ptxas info    : Function properties for particle_getuservar_byid
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.035 ms
+ptxas info    : Function properties for particle_restore
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 1.121 ms
+ptxas info    : Function properties for particle_setvar_void_array
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 0.561 ms
+ptxas info    : Function properties for particle_setvar_void
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 14.715 ms
+ptxas info    : Function properties for particle_getvar_void
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 6.794 ms
+ptxas info    : Function properties for particle_getvar
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 10.253 ms
+ptxas info    : Function properties for mcgenstate
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compile time = 9.881 ms
+/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/bin/ld: /tmp/nvceKMmmdcfdURO.o: in function `cif2hkl':
+/zhome/89/0/38697/miniforge3-arm/envs/mcstas-arm/share/mcstas/resources/samples/Single_crystal.comp:473:(.text+0x206e0): warning: the use of `tmpnam' is dangerous, better use `mkstemp'
+INFO: ===
