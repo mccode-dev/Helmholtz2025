@@ -233,7 +233,11 @@ left out of f and g; e gave no gain there.
 - **Batches of 1e7 instead of 1e6** halve the slowdown with `order=0`: the default loop in batches comes within
   10–25 % of mode a, and g on Test_SX goes from 3.5× to 1.8× slower. Small batches wait for their slowest,
   many-times-scattered rays.
-- **FUNNEL keeps an extra cost**: 1.4× on templateNMX, almost unchanged at 1e7. Not yet explained.
+- **FUNNEL keeps an extra cost**: 1.4× on templateNMX, almost unchanged at 1e7.
+- **Profiling** ([Single_crystal/](Single_crystal/README.md)) finds the cause: warp divergence. With `order=0` only
+  2–3 of 32 threads per warp are active, because a few rays keep scattering while the rest are done, and 223–254
+  registers per thread cap occupancy at 12.5 %. The kernel takes the same time in FUNNEL and in the default loop at the
+  same batch size; one large launch (mode a) hides the divergence better.
 - **Holding each ray in a thread-local copy** during a kernel, as the default loop does, saves only 2–5 % here. It is a
   clear gain on SPLIT instruments instead: BNL_H8 −24 % (8.9× over mode a), PSI_DMC −11 % (3.05×), and nowhere slower.
 
@@ -299,8 +303,9 @@ and per-ray identity with the default loop, not speed. That makes "improve FUNNE
 ## Open questions
 
 - Which build REF was. Re-measuring in step 1 makes this moot.
-- Why FUNNEL is still 1.4–1.8× slower than mode a with Single_crystal, even with batches of 1e7. Compaction, kernel
-  size, the reflection list and the ray-state round trip are ruled out.
+- How to keep warps full in Single_crystal's multiple-scattering loop. A register limit is the quick test; one
+  scattering event per launch, with compaction in between, is the design option
+  ([Single_crystal/](Single_crystal/README.md#what-could-help)).
 - How the thread-local ray copy combines with one kernel per component.
 - Why one kernel per component costs 12–19 % on SPLIT instruments.
 - Why ILL_H22 at d10 is slower than with no kernel breaks. Register pressure or spills in 10-component kernels is a

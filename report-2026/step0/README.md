@@ -250,6 +250,11 @@ batched loop slow.
 - **It isn't the Single_crystal cost:** 2–5 % with `order=0`, 2.5 % on templateNMX.
 - **Not tested with kernel breaks.** mcrun's three `--D` defines left no room for an h1.
 
+**4. Profiling.** nsys and ncu on Test_SX, default loop against FUNNEL with one kernel per component, both in batches
+of 1e6: [Single_crystal/](../Single_crystal/README.md). The Single_crystal kernel takes the same time in both. With
+`order=0` only 2–3 of 32 threads per warp are active, because a few rays keep scattering while the rest are done, and
+223–254 registers per thread cap occupancy at 12.5 %. So the cost is warp divergence in a batched launch, not FUNNEL.
+
 ## Checks
 
 - On macOS arm64 CPU (clang), PSI_DMC and Test_SX (`SPLITS=5`) gave identical results, on every monitor line, for
