@@ -1,0 +1,12 @@
+==PROF== Connected to process 50249 (/zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/FUNNEL2/Test_SX.out)
+Error: unable to create directory 'ncu_run' (mcuse_dir)
+(Maybe the directory already exists?)
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+with errorcode -1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+==ERROR== The application returned an error code (255).

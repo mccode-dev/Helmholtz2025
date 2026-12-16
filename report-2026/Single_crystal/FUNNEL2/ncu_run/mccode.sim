@@ -1,0 +1,205 @@
+mcstas simulation description file for Test_SX.
+Date:    Wed Dec 16 14:40:05 2026
+Program:  3.99.99, git
+
+begin instrument: Test_SX
+  File: ncu_run/mccode
+  Source: Test_SX.instr
+  Parameters:  lambda(double) dlambda(double) L1(double) directbeam(int) beamstop(double) reflections(string) SPLITS(int) order(double) inc(double) trans(double) omega(double)
+  Trace_enabled: yes
+  Default_main: yes
+  Embedded_runtime: yes
+  MPI_enabled: yes
+  OpenACC_enabled: yes
+  NeXus_enabled: no
+end instrument
+
+begin simulation: ncu_run
+  Format: McCode with text headers
+  URL: http://www.mccode.org
+  Creator:  3.99.99, git
+  Instrument: Test_SX.instr
+  Ncount: 10000000
+  Trace: no
+  Gravitation: no
+  Seed: 1000
+  Directory: ncu_run
+  Param: lambda=5
+  Param: dlambda=9.8
+  Param: L1=30
+  Param: directbeam=0
+  Param: beamstop=0
+  Param: reflections=YBaCuO.lau
+  Param: SPLITS=1
+  Param: order=0
+  Param: inc=0
+  Param: trans=0.001
+  Param: omega=0
+end simulation
+
+begin data
+  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  type: array_2d(90, 90)
+  Source: Test_SX (Test_SX.instr)
+  component: PSD
+  position: 0 0 29.98
+  title: PSD monitor
+  Ncount: 10000000
+  mean: no
+  filename: incoming.dat
+  statistics: X0=0.000120177; dX=0.288629; Y0=-0.000203665; dY=0.288601;
+  signal: Min=0; Max=2.24774e+06; Mean=500187;
+  values: 4.05152e+09 2.86498e+06 1e+07
+  xvar: X 
+  yvar: Y 
+  xlabel: X position [cm]
+  ylabel: Y position [cm]
+  zvar: I
+  zlabel: Signal per bin
+  xylimits: -1 1 -1 1
+  variables: I I_err N
+end data
+
+begin data
+  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  type: array_2d(100, 100)
+  Source: Test_SX (Test_SX.instr)
+  component: Full_mon
+  position: 0 0 30
+  title: 4PI PSD monitor
+  Ncount: 10000000
+  mean: no
+  filename: FULL.dat
+  statistics: X0=0.00657364; dX=92.2893; Y0=0.0073257; dY=42.8078;
+  signal: Min=130.406; Max=3.35746e+06; Mean=7601.69;
+  values: 7.60169e+07 96094 9.9901e+06
+  xvar: Lo
+  yvar: La
+  xlabel: Longitude [deg]
+  ylabel: Latitude [deg]
+  zvar: I
+  zlabel: Signal per bin
+  xylimits: -180 180 -90 90
+  variables: I I_err N
+end data
+
+begin data
+  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  type: array_2d(100, 100)
+  Source: Test_SX (Test_SX.instr)
+  component: Sph_tun
+  position: 0 0 30
+  title: 4PI PSD monitor
+  Ncount: 10000000
+  mean: no
+  filename: tun.dat
+  statistics: X0=0; dX=0; Y0=0; dY=0;
+  signal: Min=0; Max=0; Mean=0;
+  values: 0 0 0
+  xvar: Lo
+  yvar: La
+  xlabel: Longitude [deg]
+  ylabel: Latitude [deg]
+  zvar: I
+  zlabel: Signal per bin
+  xylimits: -180 180 -90 90
+  variables: I I_err N
+end data
+
+begin data
+  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  type: array_2d(90, 90)
+  Source: Test_SX (Test_SX.instr)
+  component: PSDBS
+  position: 0 0 30.5
+  title: PSD monitor
+  Ncount: 10000000
+  mean: no
+  filename: BS0.dat
+  statistics: X0=0; dX=0; Y0=0; dY=0;
+  signal: Min=0; Max=0; Mean=0;
+  values: 0 0 0
+  xvar: X 
+  yvar: Y 
+  xlabel: X position [cm]
+  ylabel: Y position [cm]
+  zvar: I
+  zlabel: Signal per bin
+  xylimits: -2 2 -2 2
+  variables: I I_err N
+end data
+
+begin data
+  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  type: array_2d(100, 100)
+  Source: Test_SX (Test_SX.instr)
+  component: Sph_mon
+  position: 0 0 30
+  title: 4PI PSD monitor
+  Ncount: 10000000
+  mean: no
+  filename: Tot.dat
+  statistics: X0=0.00657364; dX=92.2893; Y0=0.0073257; dY=42.8078;
+  signal: Min=130.406; Max=3.35746e+06; Mean=7601.69;
+  values: 7.60169e+07 96094 9.9901e+06
+  xvar: Lo
+  yvar: La
+  xlabel: Longitude [deg]
+  ylabel: Latitude [deg]
+  zvar: I
+  zlabel: Signal per bin
+  xylimits: -180 180 -90 90
+  variables: I I_err N
+end data
+
+begin data
+  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  type: array_2d(100, 100)
+  Source: Test_SX (Test_SX.instr)
+  component: Sph_coh
+  position: 0 0 30
+  title: 4PI PSD monitor
+  Ncount: 10000000
+  mean: no
+  filename: coh.dat
+  statistics: X0=0.0345967; dX=71.8418; Y0=-0.0165413; dY=47.6835;
+  signal: Min=0; Max=3.35219e+06; Mean=3070.43;
+  values: 3.07043e+07 89895.8 328638
+  xvar: Lo
+  yvar: La
+  xlabel: Longitude [deg]
+  ylabel: Latitude [deg]
+  zvar: I
+  zlabel: Signal per bin
+  xylimits: -180 180 -90 90
+  variables: I I_err N
+end data
+
+begin data
+  Date: Wed Dec 16 14:40:06 2026 (1797428406)
+  type: array_2d(100, 100)
+  Source: Test_SX (Test_SX.instr)
+  component: Sph_inc
+  position: 0 0 30
+  title: 4PI PSD monitor
+  Ncount: 10000000
+  mean: no
+  filename: inc.dat
+  statistics: X0=-0.0124151; dX=103.882; Y0=0.0234983; dY=39.1604;
+  signal: Min=18.8354; Max=8839.54; Mean=4531.25;
+  values: 4.53125e+07 33953 9.66146e+06
+  xvar: Lo
+  yvar: La
+  xlabel: Longitude [deg]
+  ylabel: Latitude [deg]
+  zvar: I
+  zlabel: Signal per bin
+  xylimits: -180 180 -90 90
+  variables: I I_err N
+end data
+
+begin timing
+  Init: 0.00 [s]
+  Trace: 1.16 [s]
+  Finally: 0.06 [s]
+end timing

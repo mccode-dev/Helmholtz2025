@@ -1,0 +1,34 @@
+==PROF== Connected to process 50482 (/zhome/89/0/38697/WORK/Helmholtz2025/report-2026/Single_crystal/Standard/Test_SX.out)
+Have found 1 GPU devices on rank 0. Will use device 0.
+Using default values for parameters not given
+[Test_SX] Initialize
+Opening input file 'YBaCuO.lau' (Table_Read_Offset)
+Mode: lengths and angles
+Single_crystal: YBaCuO.lau structure a=3.8186 b=3.886 c=11.6777 aa=90 bb=90 cc=90 V0=173.286
+Single_crystal: SX: Read 62 reflections from file 'YBaCuO.lau'
+Single_crystal: SX: Vc=173.286 [Angs] sigma_abs=14.82 [barn] sigma_inc=2.105 [barn] reflections=YBaCuO.lau
+Direct space lattice orientation:
+  a = [0 3.8186 2.33822e-16]
+  b = [0 0 3.886]
+  c = [11.6777 7.15053e-16 7.15053e-16]
+Reciprocal space lattice orientation:
+  a* = [-1.00753e-16 1.64542 0]
+  b* = [-9.90052e-17 -9.90052e-17 1.61688]
+  c* = [0.53805 0 0]
+Defining 10 CPU loops around GPU kernel and adjusting ncount
+0..1..2..3..4..5..6..7..8..9..*** TRACE end *** 
+
+Save [Test_SX]
+Detector: PSD_I=4.05152e+09 PSD_ERR=2.86498e+06 PSD_N=1e+07 "incoming.dat"
+Detector: Full_mon_I=7.60169e+07 Full_mon_ERR=96094 Full_mon_N=9.9901e+06 "FULL.dat"
+Detector: Sph_tun_I=0 Sph_tun_ERR=0 Sph_tun_N=0 "tun.dat"
+Detector: PSDBS_I=0 PSDBS_ERR=0 PSDBS_N=0 "BS0.dat"
+Detector: Sph_mon_I=7.60169e+07 Sph_mon_ERR=96094 Sph_mon_N=9.9901e+06 "Tot.dat"
+Detector: Sph_coh_I=3.07043e+07 Sph_coh_ERR=89895.8 Sph_coh_N=328638 "coh.dat"
+Detector: Sph_inc_I=4.53125e+07 Sph_inc_ERR=33953 Sph_inc_N=9.66146e+06 "inc.dat"
+
+Finally [Test_SX: ncu_run]. Time: 1 [s] 
+==PROF== Disconnected from process 50482
+==WARNING== No kernels were profiled.
+Available Kernels:
+1. raytrace_all_18341
