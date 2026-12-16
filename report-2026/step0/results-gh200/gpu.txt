@@ -1,0 +1,4 @@
+GPU 0: NVIDIA GH200 480GB (UUID: GPU-7234c485-182e-82d5-9be2-09c2c082b39c)
+
+nvc 26.1-0 linuxarm64 target on aarch64 Linux -tp grace 
+3.99.99

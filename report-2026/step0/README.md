@@ -72,22 +72,50 @@ The instruments are ILL_H22, PSI_DMC, Test_SX (all six `%Test` cases), Tomograph
 - `MCCODE_REF`: McCode commit to build. `MCCODE_SRC`: local McCode checkout.
 - `OPENACC=`: a CPU dry run, without a GPU. In that case modes c and d fall back to the default loop.
 
-## Reading the result
+## Result: GH200, December 2026
 
-The test monitor value on each row (from the `%Test` line) is a sanity check. Within a case it should agree between
-modes, within error bars.
+Run on a GH200 480GB with NVHPC 26.1, McCode `8fdd1c191` + `kbreak.patch`, `SCALE=1 REPS=3`, seed 1000. The raw data
+is in [results-gh200/](results-gh200/): `results.csv` (all 216 runs), `fom.csv` (best rep per case and mode) and
+`gpu.txt`.
 
-- **b ≈ 2× over a:** launch size is the effect. Stop, and give `gpu_innerloop` a sensible default.
-- **d clearly beats b and c:** smaller kernels pay off, so build MULTIKERNEL ([../RECIPE.md](../RECIPE.md)).
-- **Neither:** the struct-of-arrays layout was the ingredient. Rethink before building.
+**Time alone is the wrong measure when an instrument has SPLITs.** FUNNEL's SPLIT doesn't honour `SPLIT N`: it fills
+the batch buffer with copies of the surviving rays. So the number of events reaching a detector, and the statistics,
+differ from mode a. `./step0.sh summary` therefore also reports FOM = (I/ERR)² / t for each case's `%Test` monitor.
+For runs with the same statistics, FOM and time give the same ratio.
 
-## Already checked
+FOM against mode a, best of 3 reps:
 
-The following was checked on macOS arm64 CPU, with McCode `main` plus `kbreak.patch` built with clang:
-- PSI_DMC and Test_SX (`SPLITS=5`) give identical results, on every monitor line, for FUNNEL, FUNNEL +
-  `FUNNEL_KBREAK=3` and FUNNEL + `FUNNEL_KBREAK=1`;
-- `step0.sh run` and `summary` complete as a CPU dry run (`OPENACC=`).
+| Instrument | a (s) | b | c FUNNEL | d1 | d3 | d10 | Note |
+|---|---:|---:|---:|---:|---:|---:|---|
+| ILL_H22 | 219.7 | 1.96 | 3.27 | **5.27** | 4.54 | 2.83 | no SPLIT: same statistics in every mode |
+| PSI_DMC | 264.7 | 0.82 | **0.10** | 0.10 | 0.10 | 0.10 | c runs 3.6× faster, but N drops from 1.95e8 to 5.3e6 |
+| BNL_H8 | 99.2 | 0.69 | 1.60 | 1.55 | 1.57 | 1.59 | same time as a; FUNNEL's SPLIT gives N 3.9e7 vs 2.6e7 |
+| Test_SX 1–3 (`SPLITS` 1/5/10) | 3.9–29.4 | 0.37–0.57 | 0.19–0.40 | = c | = c | = c | FUNNEL ignores `SPLITS`: identical output for all three |
+| Test_SX 4–6 (`order=1`) | 1.2–5.2 | 1.08–1.28 | 0.14–0.32 | = c | = c | = c | |
+| templateNMX | 261.7 | 0.71 | 0.69 | 0.69 | 0.69 | 0.69 | |
+| Tomography | 1.25 | 0.74 | 0.66 | 0.59 | 0.65 | 0.66 | too short: FUNNEL costs ~2 s per run |
+| mini | 0.49 | 0.96 | 0.19 | 0.16 | 0.18 | 0.19 | too short |
 
-**Not yet checked:**
-- any nvc/GPU build;
-- `step0.sh setup` (not run here).
+**Reading it:**
+- **Launch size alone (b) is not the fix.** It doubles the speed of ILL_H22, but slows down PSI_DMC, BNL_H8,
+  templateNMX and Test_SX 1–3. No single `gpu_innerloop` default helps everywhere.
+- **Kernel size pays off on long instruments with cheap components.** On ILL_H22 (108 components, mostly guide
+  segments), one kernel per component (d1) gives 1.6× over FUNNEL and 5.3× over a. The trend isn't monotonic:
+  d10 is slower than one kernel (c), so where the breaks fall interacts with nvc's code generation. One kernel per
+  component is the best rule measured.
+- **FUNNEL's apparent gains on SPLIT instruments come from its different SPLIT.** On PSI_DMC it is 3.6× faster
+  but 10× worse in FOM. Test_SX is slower even at `SPLITS=1`, where no splitting happens: `sort_absorb_last` runs
+  at every SPLIT with only 1024 device threads (`mccode-r.c:5130`; likely cause, not profiled).
+- **Instruments dominated by one expensive sample** (templateNMX, PSI_DMC, Test_SX) gain nothing from batching or
+  from kernel breaks.
+
+By the decision rule in [RECIPE.md](../RECIPE.md#0-before-writing-any-code-measure), d beats b and c, so MULTIKERNEL
+is worth building, but for long instruments rather than as a general speedup. Its exact `SPLIT N` keeps the
+statistics identical to mode a, which is what makes its time comparisons valid.
+
+## Checks
+
+- On macOS arm64 CPU (clang), PSI_DMC and Test_SX (`SPLITS=5`) gave identical results, on every monitor line, for
+  FUNNEL, FUNNEL + `FUNNEL_KBREAK=3` and FUNNEL + `FUNNEL_KBREAK=1`.
+- On the GH200 run above, all FUNNEL modes (c, d1, d3, d10) gave identical monitor values per case, so the kernel
+  breaks don't change results. ILL_H22, templateNMX, Tomography and mini gave identical values in every mode.

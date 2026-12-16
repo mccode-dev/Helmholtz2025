@@ -36,6 +36,15 @@ A ready-to-run script for these runs is in [step0/](step0/README.md). Its `kbrea
 - **(d) clearly beats (b) and (c):** build MULTIKERNEL as below.
 - **Neither:** the struct-of-arrays layout was the real ingredient. Rethink the plan before building anything.
 
+**Outcome (GH200, December 2026; [step0/](step0/README.md#result-gh200-december-2026)):**
+- (b) is no general fix: 2× on ILL_H22, but 20–60 % slower elsewhere.
+- (d) beats (b) and (c) on ILL_H22: 5.3× over (a) with one kernel per component, against 3.3× for FUNNEL. So
+  **build MULTIKERNEL, with N = 1 as the default.** Larger N isn't safe: N = 10 is slower than no breaks.
+- Judge with FOM = (I/ERR)² / t, not time, wherever the statistics may differ. FUNNEL's SPLIT made PSI_DMC 3.6×
+  faster but 10× worse in FOM.
+- SPLIT must be exact and fully parallel. FUNNEL's `sort_absorb_last` is the likely reason Test_SX is 3.5× slower
+  under FUNNEL even at `SPLITS=1`.
+
 ## 1. Why the design keeps every feature
 
 The function `raytrace()` written by `cogen_raytrace()` (`cogen.c.in:1864`; its shape is documented in the comment

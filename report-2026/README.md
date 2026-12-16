@@ -15,15 +15,21 @@ the SoA hypothesis was falsified. All the branches were prototypes, and none of 
 The [recipe](#recipe-a-third-trace-loop--dmultikerneln) below brings the idea back as a third TRACE loop, `-DMULTIKERNEL=N`.
 That loop keeps JUMP, GROUP, WHEN and SPLIT, and is designed to give each ray the same result as the default loop.
 
+**Re-measured in December 2026** ([step 0](#step-0-re-measured-on-gh200-december-2026)) on today's code, comparing
+statistical efficiency rather than time alone. One kernel per component gives **5.3× on ILL_H22**. The hackathon's
+PSI_DMC 3.61× is most likely an artefact of splitting less: today's FUNNEL reproduces that time ratio on PSI_DMC,
+while being 10× worse in statistics per second.
+
 | | |
 |---|---|
 | Prototype branches | 8, with 118 unique non-merge commits |
-| Best case | PSI_DMC 3.61× on GH200 |
-| Worst case | Test_SX cases 1–3, 0.32× |
+| Best case, 2025 table | PSI_DMC 3.61× on GH200, time only |
+| Worst case, 2025 table | Test_SX cases 1–3, 0.32× |
+| Best case, re-measured 2026 | ILL_H22 5.3×, one kernel per component, same statistics |
 | On `main` today | none of it |
 
 Contents: [Timeline](#timeline) · [Branches](#what-each-branch-holds) · [The results build](#the-results-build) ·
-[What worked](#what-worked-and-what-didnt) · [Recipe](RECIPE.md) ·
+[Step 0, 2026](#step-0-re-measured-on-gh200-december-2026) · [What worked](#what-worked-and-what-didnt) · [Recipe](RECIPE.md) ·
 [Open questions](#open-questions) · [All commits](#all-commits)
 
 ## Timeline
@@ -142,6 +148,41 @@ On the day-4 slide, the one-kernel SoA run used 10k launches of 1e6 rays, agains
 Launch size, kernel splitting and layout are therefore confounded. The energy slide (6.5 kW → 3.0 kW) is the vendor
 calculator fed with 2.2×, not a measurement.
 
+The table compares run times only. The SOA build forced `NOSPLIT`, while PSI_DMC, Test_SX and BNL_H8 use SPLIT. So on
+those instruments the two columns did not produce the same statistics, and the ratio is not a speedup (see step 0
+below).
+
+## Step 0: re-measured on GH200, December 2026
+
+The recipe's step 0 separates the three changes on today's code (McCode `8fdd1c191`, NVHPC 26.1, GH200 480GB). It
+uses the hackathon's six instruments plus BNL_H8, all `%Test` cases, the same ncount and seed, and best of 3 reps.
+Script, patch and raw data: [step0/](step0/README.md).
+
+The measure is FOM = (I/ERR)² / t on each case's `%Test` monitor, against mode a. Time alone misleads with SPLIT:
+FUNNEL fills its buffer at a SPLIT instead of applying `SPLIT N`, so it delivers different statistics.
+
+| Instrument | b: default, batches of 1e6 | c: FUNNEL | d1: FUNNEL, kernel per component | d3 | d10 |
+|---|---:|---:|---:|---:|---:|
+| ILL_H22 (no SPLIT) | 1.96 | 3.27 | **5.27** | 4.54 | 2.83 |
+| PSI_DMC | 0.82 | 0.10 | 0.10 | 0.10 | 0.10 |
+| BNL_H8 | 0.69 | 1.60 | 1.55 | 1.57 | 1.59 |
+| Test_SX 1–3 | 0.37–0.57 | 0.19–0.40 | = c | = c | = c |
+| Test_SX 4–6 (`order=1`) | 1.08–1.28 | 0.14–0.32 | = c | = c | = c |
+| templateNMX | 0.71 | 0.69 | 0.69 | 0.69 | 0.69 |
+| Tomography, mini (runs ≤1.3 s) | 0.74–0.96 | 0.19–0.66 | 0.16–0.59 | 0.18–0.65 | 0.19–0.66 |
+
+**What it shows:**
+- **Mode a reproduces the 2025 REF** on ILL_H22: 220 s against 228 s.
+- **Smaller launches alone are not the fix.** They help ILL_H22 2×, but cost 20–60 % elsewhere.
+- **Smaller kernels are the real gain, on long instruments.** ILL_H22 (108 components, mostly guide segments) gets
+  1.6× from kernel breaks on top of FUNNEL. The best rule measured is one kernel per component; d10 is slower than
+  no breaks at all.
+- **FUNNEL reproduces the 2025 PSI_DMC time ratio (3.6×), but with 37× fewer detector events.** Combined with the
+  forced `NOSPLIT` in the 2025 build, this makes "less splitting" the most likely source of the 2025 PSI_DMC and
+  Test_SX ratios. This can't be proven, because the 2025 REF build is unknown.
+- **Instruments dominated by one expensive sample** (templateNMX, PSI_DMC, Test_SX) gain nothing from batching or
+  from kernel breaks.
+
 ## What worked and what didn't
 
 | Idea | Where | Evidence | Verdict |
@@ -150,19 +191,16 @@ calculator fed with 2.2×, not a measurement.
 | One kernel per component (MULTIKERNEL) | integration branch, 1 Apr | Made profiling inside the instrument possible; no timings | Useful tool |
 | Trim device↔host copies | limit-d2h | ILL_H5 1m58.8s vs 1m59.0s | No effect |
 | Struct-of-arrays, still one kernel | sao | Day 4: slightly slower, though at a different launch size; "falsified" in the conclusions note | No effect |
-| Batches of 1e6, kernel every 3 components, SoA | multiparticle_trace | 2.3× ILL_H22, 3.6× PSI_DMC, 1.6× Test_SX `order=1`; 0.3× Test_SX `order=0`, 0.7× Tomography | **Worked**, with features off |
+| Batches of 1e6, kernel every 3 components, SoA | multiparticle_trace | 2.3× ILL_H22, 3.6× PSI_DMC, 1.6× Test_SX `order=1`; 0.3× Test_SX `order=0`, 0.7× Tomography (time only) | **Worked on ILL_H22**; SPLIT-instrument ratios likely from `NOSPLIT` (step 0) |
 | Rewrite the FUNNEL sort (readability, thrust) | José, Greg | "No measurable diff. yet" (day 4) | No effect |
 | Replicas in place of `sort_absorb_last` | both replicas branches | Discrepancy on BNL_H8 | Failed |
 | Fix races in Res_monitor / cov-lib | Tobias | Deterministic resolution output, good speed | **Worked** (correctness) |
 | Ask a chatbot for missing pragmas | Emmanuel | "Not so easy" | Failed |
 | Count random calls per component | post-count | PSI_DMC: only the source draws random numbers | Diagnostic |
 
-The diagnosis was solid: the monolithic `raytrace()` kernel is limited by register pressure. What the result does not
-settle is how the gain divides between two factors:
-1. smaller launches, i.e. batches of 1e6;
-2. smaller kernels.
-
-The recipe measures both before building anything.
+The diagnosis was solid: the monolithic `raytrace()` kernel is limited by register pressure. The 2025 result could not
+tell whether the gain came from smaller launches or from smaller kernels. Step 0 settles it: smaller kernels, and on
+long instruments only.
 
 ## Recipe: a third TRACE loop, `-DMULTIKERNEL=N`
 
@@ -182,18 +220,18 @@ NOACC components and `--trace` all keep working.
 | `-DFUNNEL` | batch of rays in a buffer; kernels split at SPLIT and at CPU/GPU changes; SPLIT compacts and duplicates | JUMP ignored; GROUP differs; SPLIT changes statistics |
 | `-DMULTIKERNEL=N` | batch of rays in a buffer; pass loop and SPLIT loops on the host; a kernel every N components and at each SPLIT | all, with the same per-ray result as default (to be verified) |
 
-Step 0 of the recipe is to measure before building:
-- default mode at `--gpu_innerloop=2e9` vs `1e6`, with no code change;
-- FUNNEL with and without kernel breaks.
-
-If launch size explains the 2×, a better `gpu_innerloop` default is the whole fix.
+Step 0 of the recipe measured first, and points to MULTIKERNEL with one kernel per component as the default. Its
+target is long instruments with many cheap components. Its exact `SPLIT N` keeps the statistics identical to the
+default loop, so it can be judged by time alone.
 
 ## Open questions
 
 - Which build REF was. Re-measuring in step 1 makes this moot.
-- Why Test_SX got slower with `order=0` (cases 1–3) and faster with `order=1`. One guess is that the hkl search in
-  Single_crystal dominates one kernel, so splitting buys nothing while the batch buffer costs memory traffic. The
-  conclusions note already singles out `hkl_search` for the post-hackathon algorithm.
+- Why FUNNEL is 3.5× slower on Test_SX even at `SPLITS=1`, where nothing is split. The likely cause is
+  `sort_absorb_last` (`mccode-r.c:5130`), which compacts the 1e6-ray buffer at every SPLIT using only 1024 device
+  threads. This hasn't been profiled.
+- Why ILL_H22 at d10 is slower than with no kernel breaks. Register pressure or spills in 10-component kernels is a
+  guess; `-gpu=ptxinfo` would show it.
 - A default batch size for buffer modes. `gpu_innerloop` defaults to INT_MAX, which is far too large to allocate for
   FUNNEL or MULTIKERNEL; the hackathon used 1e6.
 - Launch overhead for large SPLIT counts. SPLIT 100 means 100 host iterations, each launching the region's kernels

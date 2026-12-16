@@ -3,7 +3,7 @@
 #
 #   ./step0.sh setup     build McCode main + kbreak.patch into a conda env (once)
 #   ./step0.sh run       compile each mode, run every case REPS times -> results.csv
-#   ./step0.sh summary   best time per case and mode, speedup vs mode a
+#   ./step0.sh summary   best rep per case and mode: time and FOM vs mode a -> fom.csv
 #
 # Needs: Linux with an NVIDIA GPU, micromamba (or conda), NVHPC (nvc).
 # Run setup WITHOUT NVHPC loaded (McStas does not build with nvc loaded), then load NVHPC for run.
@@ -123,14 +123,38 @@ run() {
 }
 
 summary() {
-  f="$WORK/runs/results.csv"; [ -f "$f" ] || die "no $f"
-  # best time per instr/case/mode, then speedup against mode a of the same case
-  awk -F, 'NR>1 { k=$1" "$2" "$3; if (!(k in t) || $7+0 < t[k]) t[k]=$7+0 } END { for (k in t) print k, t[k] }' "$f" |
-    sort -k1,1 -k2,2n -k3,3 |
-    awk '{ if ($3=="a") a[$1" "$2]=$4; r[NR]=$0; key[NR]=$1" "$2; s[NR]=$4 }
-         END { printf "%-14s %4s %-5s %10s %8s\n", "instr", "case", "mode", "best_s", "vs_a"
-               for (i=1;i<=NR;i++) { split(r[i], x, " "); v=(key[i] in a && s[i]>0) ? sprintf("%.2fx", a[key[i]]/s[i]) : "-"
-                 printf "%-14s %4s %-5s %10.2f %8s\n", x[1], x[2], x[3], s[i], v } }'
+  [ -f "$WORK/runs/results.csv" ] || die "no $WORK/runs/results.csv"
+  # best rep per case and mode; FOM = (I/ERR)^2/t of the case's %Test monitor, so SPLIT
+  # changes in statistics count. Writes fom.csv, prints a markdown table.
+  python3 -I - "$WORK/runs" <<'EOF'
+import csv, sys, os
+d = sys.argv[1]; best = {}
+for r in csv.DictReader(open(os.path.join(d, 'results.csv'))):
+    k = (r['instr'], int(r['case']), r['mode'])
+    if k not in best or float(r['seconds']) < best[k][0]:
+        best[k] = (float(r['seconds']), r['rep'], r['test_monitor'].split('=')[0][:-2])
+modes = lambda m: (m[0], int(m[1:] or 0))
+out = []
+for (i, c, m), (t, rep, mon) in best.items():
+    I = E = N = float('nan')
+    for line in open(os.path.join(d, i, m, f'case{c}_rep{rep}.log')):
+        if line.startswith(f'Detector: {mon}_I='):
+            v = dict(x.split('=') for x in line.split()[1:4])
+            I, E, N = (float(v[mon + s]) for s in ('_I', '_ERR', '_N'))
+    out.append([i, c, m, t, I, E, N, (I / E) ** 2 / t if E > 0 else float('nan')])
+order = []
+for r in out:
+    if (r[0], r[1]) not in order: order.append((r[0], r[1]))
+out.sort(key=lambda r: (order.index((r[0], r[1])), modes(r[2])))
+ref = {(r[0], r[1]): r for r in out if r[2] == 'a'}
+with open(os.path.join(d, 'fom.csv'), 'w', newline='') as f:
+    w = csv.writer(f); w.writerow(['instr', 'case', 'mode', 'seconds', 'I', 'ERR', 'N', 'time_vs_a', 'fom_vs_a'])
+    print('| instr | case | mode | best s | ERR/I | N | time vs a | FOM vs a |\n|---|---|---|---|---|---|---|---|')
+    for r in out:
+        a = ref.get((r[0], r[1])); ts = a[3] / r[3] if a else float('nan'); fs = r[7] / a[7] if a else float('nan')
+        w.writerow(r[:7] + [f'{ts:.3f}', f'{fs:.3f}'])
+        print(f'| {r[0]} | {r[1]} | {r[2]} | {r[3]:.2f} | {r[5]/r[4]:.2e} | {r[6]:.3g} | {ts:.2f} | {fs:.2f} |')
+EOF
 }
 
 case "${1:-}" in
