@@ -62,7 +62,8 @@ setup() {
     git apply --reverse --check "$p" 2>/dev/null || git apply "$p"  # skip if applied
   done
   python3 devel/bin/mccode-build-conda -m mcstas -b "$WORK/build"
-  grep -q FUNNEL_KBREAK "$CONDA_PREFIX/bin/mcstas" || die "installed mcstas is not the patched one"
+  grep -q FUNNEL_KBREAK "$CONDA_PREFIX/bin/mcstas" && grep -q FUNNEL_EXACTSPLIT "$CONDA_PREFIX/bin/mcstas" ||
+    die "installed mcstas is not the patched one"
   grep -q FUNNEL_ATOMIC "$MCSTAS/share/mccode-r.c" || die "installed mccode-r.c is not the patched one"
   echo "setup done: env $ENVNAME, McCode $MCCODE_REF + $(cd "$HERE" && echo *.patch)"
 }
@@ -82,6 +83,8 @@ modes() {
   for k in $KBREAKS; do echo "d$k|--funnel --D1=-DFUNNEL_KBREAK=$k|$GL"; done
   echo "e|--funnel --D2=-DFUNNEL_ATOMIC|$GL"                           # atomic compaction at SPLIT
   echo "e1|--funnel --D1=-DFUNNEL_KBREAK=1 --D2=-DFUNNEL_ATOMIC|$GL"
+  echo "f|--funnel --D2=-DFUNNEL_EXACTSPLIT|$GL"                       # exact SPLIT N in rounds
+  echo "f1|--funnel --D1=-DFUNNEL_KBREAK=1 --D2=-DFUNNEL_EXACTSPLIT|$GL"
 }
 
 run() {
@@ -106,7 +109,7 @@ run() {
         # --cogen: always the patched code generator of this env, whatever mcrun's config says
         mcrun $OPENACC $flags --cogen="$CONDA_PREFIX/bin/mcstas" -c -y -n0 "$name.instr" $first > compile.log 2>&1 < /dev/null ||
           [ -x "$name.out" ] || die "compile failed, see $d/compile.log"
-        grep -q FUNNEL_KBREAK "$name.c" && grep -q FUNNEL_ATOMIC "$name.c" ||
+        grep -q FUNNEL_KBREAK "$name.c" && grep -q FUNNEL_ATOMIC "$name.c" && grep -q FUNNEL_EXACTSPLIT "$name.c" ||
           die "$d/$name.c was not generated from the patched McCode (rerun setup)"
       fi
       c=0

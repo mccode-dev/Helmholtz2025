@@ -1,6 +1,7 @@
 # Exact `SPLIT N` in FUNNEL: investigation
 
-*December 2026. Investigation only, nothing is implemented. Line numbers are for McCode `main` at `8fdd1c191`.*
+*December 2026. Line numbers are for McCode `main` at `8fdd1c191`. A prototype of option B exists as
+[`step0/split.patch`](step0/split.patch), `-DFUNNEL_EXACTSPLIT`; it has been checked on CPU only.*
 
 ## What FUNNEL does at a SPLIT today
 
@@ -47,48 +48,92 @@ those of `SPLIT N`, so FUNNEL and the default loop can't be compared on time.
 
 ### Option B in detail
 
-FUNNEL has no JUMP and no pass loop, so a ray only moves forward. The instrument splits into *segments* at its
-SPLIT components, and each SPLIT becomes a host loop over rounds. Nested SPLITs nest those loops. The code generator
-would emit one host function per SPLIT, each running the segment that follows it:
+FUNNEL has no JUMP and no pass loop, so a ray only moves forward. Each SPLIT therefore becomes a host loop over
+*rounds*, opened where the SPLIT sits in today's single `raytrace_all_funnel()`. All of these loops close at the end
+of the batch, so nested SPLITs simply nest:
 
 ```c
-/* segment after SPLIT s: on entry, particles[0:L] are the live rays arriving at component s */
-static void funnel_after_split_s(_class_particle *particles, long L, ...) {
-  if (L == 0) return;
-  memcpy-on-device(save_s[0:L], particles[0:L]);       /* state at the SPLIT, one save buffer per SPLIT */
-  long N = SplitS_s;                                    /* the instrument's own SPLIT expression */
-  long per = max(1, C / L);                             /* copies that fit in one round */
-  for (long done = 0; done < N; done += per) {
-    long m = min(per, N - done);
-    expand(particles, save_s, L, m, done, N);           /* copy j of ray i -> slot j*L+i, p /= N, own seed */
-    /* kernels for components s .. (next SPLIT - 1), unchanged from today's FUNNEL emission */
-    long L2 = compact(particles, m*L);                  /* sort_absorb_last with flag_split = 0 */
-    funnel_after_split_s2(particles, L2, ...);          /* next SPLIT, or nothing after the last segment */
-  }
-}
+/* at SPLIT X, inside the batch loop */
+long L = sort_absorb_last(particles, pbuffer, livebatchsize, C, 0, NULL);  /* compact only */
+long N = <SPLIT expression>;                    /* host-side, once per batch */
+copy particles[0:L] -> split_save_X[0:L];       /* rays arriving at X */
+long per = L > 0 ? C / L : 1;                   /* copies that fit in one round */
+for (long done = 0; L > 0 && done < N; done += per) {
+  livebatchsize = funnel_split_expand(particles, split_save_X, L, min(per, N - done), done, N, C);
+  /* kernels from X onwards, unchanged; a later SPLIT opens its own loop here */
+  ...
+} /* closed at the end of the batch, with any inner SPLIT loops */
 ```
+
+An inner SPLIT's save buffer is refilled automatically in every round of the outer one. In the code generator this
+amounts to emitting a loop header at each SPLIT and the matching closing braces at the end of the batch, instead of
+restructuring into functions.
 
 **Details:**
 - **Weights:** each copy gets `p/N`, exactly as in the default loop.
-- **RNG:** copy 0 keeps the ray's own random state. Copy j > 0 is reseeded from a hash of `_uid`, the SPLIT component
-  index and j. That makes the result independent of the buffer size, rounds and ray order. It is a numerical change
-  compared with the default loop, where copy j continues copy j − 1's stream, so it has to be flagged and validated by
-  statistics.
-- **Rounds:** `ceil(L·N / C)` per SPLIT per batch. When few rays survive to the SPLIT, that is a single round.
-  The cost is the segment's kernel launches per round, plus one expand and one compaction.
-- **Memory:** one save buffer of C rays per SPLIT, as estimated for MULTIKERNEL in [RECIPE.md §5](RECIPE.md#5-costs-and-limits).
-- **Unchanged:** CPU-only sections inside a segment, monitors (they accumulate inside the kernels), GROUP, and the
-  kernel breaks from `kbreak.patch`.
-- **Compaction cost:** compaction runs once per round instead of once per SPLIT. This is where `atomic.patch`
-  (see [step0/](step0/README.md)) matters.
+- **RNG:** copy 0 keeps the ray's own random state. Copy j > 0 is reseeded from a hash of j and the ray's random state
+  at the SPLIT. All copies of one source ray share a `_uid`, but their states already differ after an outer SPLIT, so
+  hashing the state gives every lineage its own seed. The result doesn't depend on buffer size, rounds or ray order.
+  It is still a numerical change compared with the default loop, where copy j continues copy j − 1's stream.
+- **SPLIT expression:** the default loop evaluates `SPLIT <exp>` per ray, while the rounds need a single N per batch,
+  evaluated on the host. Instrument parameters, as in Test_SX's `SPLITS`, work. An expression that reads ray state
+  fails to compile in the prototype, because the host code has no `_particle`. A real implementation should detect
+  this in the code generator and refuse with a clear message.
+- **Rounds:** `ceil(L·N / C)` per SPLIT per batch. When few rays survive to the SPLIT, that is a single round. The cost
+  per round is the kernel launches of the rest of the instrument, plus one expand and one compaction.
+- **Memory:** one save buffer of C rays per SPLIT, as estimated for MULTIKERNEL in
+  [RECIPE.md §5](RECIPE.md#5-costs-and-limits).
+- **Unchanged:** CPU-only sections, monitors (they accumulate inside the kernels), GROUP, and the kernel breaks from
+  `kbreak.patch`. Without `-DFUNNEL_EXACTSPLIT`, FUNNEL's code is as before.
+- **Known limit: small kernels after heavy absorption.** If few rays reach a late SPLIT (say 100 rays × 58 copies at
+  PSI_DMC's sample), the rest of that batch runs as kernels of a few thousand threads, leaving most of the GPU idle.
+  Exact SPLIT fixes the statistics, not this. Fixing it means gathering rays across batches, which is what the DRAFT
+  work queue in [RECIPE.md §6](RECIPE.md#6-draft-idea-double-buffered-work-queue) does.
+- **Not handled:** a SPLIT on the very first component, which today's FUNNEL skips as well.
 
-**Effort:** a restructured `cogen_rt_funnel()` that emits a host function per SPLIT, instead of one linear function,
-plus a small `expand()` helper in `mccode-r.c`. The kernel bodies themselves don't change.
+### The prototype: `split.patch`
 
-## How to validate
+- **`cogen_rt_funnel()`:** allocates `split_save_<comp>` per SPLIT, emits the compaction, save and round loop at each
+  SPLIT, and closes the loops at the end of the batch. Everything is under `#ifdef FUNNEL_EXACTSPLIT`.
+- **`mccode-r.c`:** a new `funnel_split_expand()`, one thread per copy, which sets the weights and reseeds. Its
+  prototype is in `mccode-r.h.in`.
+- **Compaction:** the existing `sort_absorb_last()` with `flag_split = 0`.
 
-- Rerun step 0 modes a and c on PSI_DMC, BNL_H8 and all six Test_SX cases.
+## Checked on CPU
+
+macOS arm64, clang, `-DFUNNEL -DCPUFUNNEL`, buffer = ncount:
+
+| Instrument | Default loop: N events | FUNNEL today | Exact SPLIT |
+|---|---|---|---|
+| PSI_DMC, 5e5 rays | 95 785 | 2 598 | 95 012 |
+| BNL_H8, 5e5 rays | 13 254 | 19 888 | 12 991 |
+| Test_SX `SPLITS=1 / 5 / 10`, 2e5 rays | 2.0e5 / 1.0e6 / 2.0e6 | 2.0e5 for all three | 2.0e5 / 1.0e6 / 2.0e6 |
+| ILL_H22 (no SPLIT) | 37 787 | 37 787 | 37 787, identical values |
+
+**Intensity, compared over many seeds** (mean ± standard error of the mean):
+
+| Instrument | Seeds | Default loop | Exact SPLIT | Difference |
+|---|---|---|---|---|
+| BNL_H8, 1e6 rays | 64 | 9.585 ± 0.021 ×10⁻¹⁰ | 9.607 ± 0.021 ×10⁻¹⁰ | +0.75σ |
+| PSI_DMC, 5e5 rays | 16 | 821.0 ± 9.0 | 817.0 ± 9.1 | −0.3σ |
+| Test_SX `SPLITS=5`, 2e5 rays | 6 | 7.614 ± 0.046 ×10⁷ | 7.614 ± 0.045 ×10⁷ | 0.0σ |
+
+The run-to-run scatter is the same in both loops, so exact SPLIT is as statistically efficient as the default loop.
+Shorter seed sets for BNL_H8 had shown exact SPLIT low by up to 2.6σ. The 64-seed set shows that was chance.
+
+**Error bars with SPLIT underestimate the real scatter**, because the copies of one ray are correlated. Over the seed
+sets above, the true scatter was about 2.7× the reported ERR for BNL_H8 and about 6× for PSI_DMC, in the default loop
+and in exact SPLIT alike. With today's FUNNEL SPLIT the factor is larger: BNL_H8 scattered by 3.7e-11 against a
+reported 7.1e-12.
+
+The FOM in step 0 uses the reported ERR. For modes with the same SPLIT semantics (a, b, exact SPLIT) the factor cancels
+in a ratio. For FUNNEL's old SPLIT it doesn't, so the step-0 FOM for c and d on SPLIT instruments is too optimistic.
+Measured by scatter, BNL_H8's "1.6×" for FUNNEL is about 0.5×.
+
+## How to validate on GPU
+
+- Run step 0 modes f and f1 (see [step0/](step0/README.md)) next to a, on all instruments.
 - The detector event count N should match mode a within statistics, and the monitor values should agree within error
   bars.
 - The three Test_SX `SPLITS` cases must differ again, as they do in mode a.
-- Only then does run time compare fairly with mode a. FOM should come out at least as good.
+- Only then does f's run time compare fairly with mode a, and FOM ratios become meaningful.

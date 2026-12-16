@@ -12,6 +12,7 @@ ncount, and the wall time is recorded.
 | c | `--funnel` | `GL` | batching with today's kernels |
 | d1, d3, d10 | `--funnel` + `-DFUNNEL_KBREAK=N` | `GL` | a kernel every N components |
 | e, e1 | as c and d1, + `-DFUNNEL_ATOMIC` | `GL` | atomic-capture compaction at SPLIT |
+| f, f1 | as c and d1, + `-DFUNNEL_EXACTSPLIT` | `GL` | exact `SPLIT N`, in rounds ([../FUNNEL-SPLIT.md](../FUNNEL-SPLIT.md)) |
 
 The instruments are ILL_H22, PSI_DMC, Test_SX (all six `%Test` cases), Tomography, mini, templateNMX and BNL_H8.
 
@@ -33,6 +34,15 @@ MODES="c e e1" REPS=1 ./step0.sh run && ./step0.sh summary
 Keep the same ncount (`SCALE=1`) and work folder: e and e1 then compare directly with the a, c and d1 results
 already in `results.csv`, and the c binary is reused. One rep is enough, because repeats of the long runs agreed
 within 1 %. The new c rep checks that the machine still runs as fast as on the first day.
+
+**Adding the exact-SPLIT modes.** [`split.patch`](split.patch) changes the code generator, so this time setup has to
+rebuild: pull, unload NVHPC, run `./step0.sh setup`, then load NVHPC. Existing binaries stay valid, because everything
+the patches add is inactive without its define. Mode f traces the full `SPLIT N` work, so on SPLIT instruments it takes
+about as long as mode a. Expect about 30 minutes:
+```bash
+MODES="f f1" REPS=1 ./step0.sh run && ./step0.sh summary
+```
+Judge f against a by FOM and event count N, not by time against c.
 
 ## Procedure
 
