@@ -85,6 +85,8 @@ modes() {
   echo "e1|--funnel --D1=-DFUNNEL_KBREAK=1 --D2=-DFUNNEL_ATOMIC|$GL"
   echo "f|--funnel --D2=-DFUNNEL_EXACTSPLIT|$GL"                       # exact SPLIT N in rounds
   echo "f1|--funnel --D1=-DFUNNEL_KBREAK=1 --D2=-DFUNNEL_EXACTSPLIT|$GL"
+  echo "g|--funnel --D2=-DFUNNEL_EXACTSPLIT --D3=-DFUNNEL_ATOMIC|$GL"  # exact SPLIT + atomic compaction
+  echo "g1|--funnel --D1=-DFUNNEL_KBREAK=1 --D2=-DFUNNEL_EXACTSPLIT --D3=-DFUNNEL_ATOMIC|$GL"
 }
 
 run() {
