@@ -20,6 +20,8 @@ statistical efficiency rather than time alone. Fair speedups over the default lo
 - **ILL_H22, 5.3×:** FUNNEL with one kernel per component.
 - **BNL_H8, 8.9×, and PSI_DMC, 3.05×:** FUNNEL with exact `SPLIT N`, atomic compaction and each ray in a thread-local
   copy during a kernel, all prototyped as patches.
+- **A register cap of 128** speeds up both loops on most instruments (templateNMX 1.92× in the default loop). Against
+  a capped default loop, the gains above become 7.7× (BNL_H8), 4.7× (ILL_H22) and 2.9× (PSI_DMC).
 
 The hackathon's PSI_DMC 3.61× is most likely an artefact of splitting less: today's FUNNEL reproduces that time ratio,
 while being 10× worse in statistics per second.
@@ -239,10 +241,13 @@ left out of f and g; e gave no gain there.
   registers per thread cap occupancy at 12.5 %. The kernel takes the same time in FUNNEL and in the default loop at the
   same batch size; one large launch (mode a) hides the divergence better.
 - **A register cap of 128** (`-gpu=maxregcount:128`) makes Test_SX 14–25 % faster with `order=0`, and the default
-  loop up to 45 % faster with `order=1`, despite spills. Results are identical. Step 0 modes a128 and h128 test it on
-  all instruments.
+  loop up to 45 % faster with `order=1`, despite spills. Results are identical. On all instruments (step 0 modes a128,
+  h128) it saves 7–48 % in the default loop, 1.92× on templateNMX, and is slower only on the half-second mini case.
+  In FUNNEL it helps everywhere except ILL_H22 (+11 %).
 - **Holding each ray in a thread-local copy** during a kernel, as the default loop does, saves only 2–5 % here. It is a
-  clear gain on SPLIT instruments instead: BNL_H8 −24 % (8.9× over mode a), PSI_DMC −11 % (3.05×), and nowhere slower.
+  clear gain on SPLIT instruments instead: BNL_H8 −24 % (8.9× over mode a), PSI_DMC −11 % (3.05×), and nowhere slower
+  without kernel breaks. With one kernel per component (mode h1) it is slower everywhere; ILL_H22 drops from 5.3× to
+  2.7×, likely because the whole ray is copied in and out of every kernel.
 
 ## What worked and what didn't
 
@@ -306,10 +311,12 @@ and per-ray identity with the default loop, not speed. That makes "improve FUNNE
 ## Open questions
 
 - Which build REF was. Re-measuring in step 1 makes this moot.
-- How to keep warps full in Single_crystal's multiple-scattering loop. A register cap of 128 helps on Test_SX; whether
-  it helps or hurts elsewhere is step 0's modes a128 and h128. One scattering event per launch, with compaction in
-  between, is the design option ([Single_crystal/](Single_crystal/README.md#what-could-help)).
-- How the thread-local ray copy combines with one kernel per component.
+- How to keep warps full in Single_crystal's multiple-scattering loop. A register cap of 128 helps, but FUNNEL is
+  still 0.16–1.07× of the capped default loop there (FOM). One scattering event per launch, with compaction in between, is
+  the design option ([Single_crystal/](Single_crystal/README.md#what-could-help)).
+- Whether `-gpu=maxregcount:128` should become a default OpenACC flag, and whether a per-instrument choice is needed.
+- How to keep the thread-local ray copy's gain with kernel breaks: copy only the fields a kernel uses, or turn the
+  copy off with `FUNNEL_KBREAK`.
 - Why one kernel per component costs 12–19 % on SPLIT instruments.
 - Why ILL_H22 at d10 is slower than with no kernel breaks. Register pressure or spills in 10-component kernels is a
   guess; `-gpu=ptxinfo` would show it.

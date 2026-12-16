@@ -261,7 +261,7 @@ batched loop slow.
 - **The local copy is a clear gain on SPLIT instruments** and is nowhere slower. With it, BNL_H8 runs 8.9× faster
   than mode a, and PSI_DMC 3.05×, with the same statistics.
 - **It isn't the Single_crystal cost:** 2–5 % with `order=0`, 2.5 % on templateNMX.
-- **Not tested with kernel breaks** in this run; mode h1 does that.
+- **Not tested with kernel breaks** in this run; mode h1 does that (test 5).
 
 **4. Profiling and a register cap.** nsys and ncu on Test_SX, default loop against FUNNEL with one kernel per component, both in batches
 of 1e6: [Single_crystal/](../Single_crystal/README.md). The Single_crystal kernel takes the same time in both. With
@@ -269,9 +269,36 @@ of 1e6: [Single_crystal/](../Single_crystal/README.md). The Single_crystal kerne
 223–254 registers per thread cap occupancy at 12.5 %. So the cost is warp divergence in a batched launch, not FUNNEL.
 Capping registers at 128 makes Test_SX 14–25 % faster with `order=0` and up to 45 % with `order=1` in the default loop.
 
+**5. Register cap on all instruments, and the local copy with kernel breaks (modes a128, h128, h1).** One rep each,
+batches of 1e6 in FUNNEL. Results are identical to a, h and h in every case. Time, and FOM against mode a:
+
+| Instrument | a | **a128** | h | **h128** | g1 | **h1** |
+|---|---:|---:|---:|---:|---:|---:|
+| BNL_H8 | 99.2 s | **81.4 s** (1.22) | 11.1 s (8.92) | **10.5 s (9.42)** | 18.0 s (5.51) | **23.4 s** (4.25) |
+| PSI_DMC | 264.7 s | **220.9 s** (1.20) | 86.7 s (3.05) | **76.0 s (3.48)** | 110.5 s (2.39) | **123.6 s** (2.14) |
+| ILL_H22 (no SPLIT) | 219.7 s | **195.0 s** (1.13) | 68.9 s (3.19) | **76.6 s** (2.87) | 41.9 s (5.25) | **80.3 s** (2.74) |
+| templateNMX | 261.7 s | **136.3 s (1.92)** | 372.0 s (0.70) | **199.4 s** (1.31) | – | **371.6 s** (0.70) |
+| Test_SX 1–3 (`order=0`) | 3.9 / 15.2 / 29.4 s | **3.3 / 11.5 / 21.9 s** | 11.3 / 50.7 / 100.2 s | **10.9 / 48.9 / 96.8 s** | 11.8 / 53.0 / 104.6 s | **12.0 / 52.4 / 103.6 s** |
+| Test_SX 4–6 (`order=1`) | 1.18 / 3.07 / 5.22 s | **0.69 / 2.52 / 4.24 s** | 1.57 / 2.87 / 4.53 s | **1.51 / 2.60 / 3.96 s** | 1.76 / 3.38 / 5.41 s | **1.89 / 4.08 / 6.79 s** |
+| Tomography | 1.25 s | **1.16 s** | 2.04 s | **1.50 s** | 2.33 s | **2.31 s** |
+| mini | 0.49 s | **0.65 s** | 2.14 s | **2.16 s** | 3.13 s | **3.22 s** |
+
+- **The register cap helps the default loop almost everywhere:** 7–48 % less time, 1.92× on templateNMX. Only mini,
+  a half-second case, is slower (+33 %). It is a compiler flag, so it is a candidate for the default OpenACC flags,
+  after checking more instruments.
+- **In FUNNEL the cap mostly helps too:** templateNMX −46 %, Tomography −26 %, PSI_DMC −12 %, BNL_H8 −5 %. ILL_H22
+  is 11 % slower.
+- **Against a capped default loop, the FUNNEL gains shrink a little:** BNL_H8 7.7× (h128 against a128), ILL_H22 4.7×
+  (g1), PSI_DMC 2.9× (h128). Single_crystal instruments stay slower in FUNNEL (0.16–1.07).
+- **The local copy and one kernel per component don't combine.** h1 is slower than g1 on every SPLIT instrument and
+  on ILL_H22, which drops from 41.9 s to 80.3 s. Most likely each kernel copies the whole ray in and out, so with one
+  kernel per component the copy is paid at every component. Where kernel breaks are used, the local copy should be
+  off, or copy only the fields the kernel uses.
+- One rep per mode, so differences of a few percent are within noise.
+
 ## Checks
 
 - On macOS arm64 CPU (clang), PSI_DMC and Test_SX (`SPLITS=5`) gave identical results, on every monitor line, for
   FUNNEL, FUNNEL + `FUNNEL_KBREAK=3` and FUNNEL + `FUNNEL_KBREAK=1`.
 - On the GH200 runs above, c, d1, d3 and d10 gave identical monitor values per case, so the kernel breaks don't
-  change results. f, f1, g, g1 and h did too. ILL_H22, templateNMX, Tomography and mini gave identical values in every mode.
+  change results. f, f1, g, g1, h, h1, a128 and h128 did too. ILL_H22, templateNMX, Tomography and mini gave identical values in every mode.
