@@ -58,12 +58,11 @@ setup() {
     fi
   fi
   cd "$WORK/McCode"
-  git checkout -q "$MCCODE_REF"
-  for p in "$HERE"/*.patch; do
-    git apply --reverse --check "$p" 2>/dev/null || git apply "$p"  # skip if applied
-  done
+  git reset -q --hard "$MCCODE_REF"  # this worktree is step0's own: start clean, then apply in order
+  for p in atomic kbreak split localcopy; do git apply "$HERE/$p.patch"; done
   python3 devel/bin/mccode-build-conda -m mcstas -b "$WORK/build"
-  grep -q FUNNEL_KBREAK "$CONDA_PREFIX/bin/mcstas" && grep -q FUNNEL_EXACTSPLIT "$CONDA_PREFIX/bin/mcstas" ||
+  grep -q FUNNEL_KBREAK "$CONDA_PREFIX/bin/mcstas" && grep -q FUNNEL_EXACTSPLIT "$CONDA_PREFIX/bin/mcstas" &&
+    grep -q FUNNEL_LOCALCOPY "$CONDA_PREFIX/bin/mcstas" ||
     die "installed mcstas is not the patched one"
   grep -q FUNNEL_ATOMIC "$MCSTAS/share/mccode-r.c" || die "installed mccode-r.c is not the patched one"
   echo "setup done: env $ENVNAME, McCode $MCCODE_REF + $(cd "$HERE" && echo *.patch)"
@@ -88,6 +87,7 @@ modes() {
   echo "f1|--funnel --D1=-DFUNNEL_KBREAK=1 --D2=-DFUNNEL_EXACTSPLIT|$GL"
   echo "g|--funnel --D2=-DFUNNEL_EXACTSPLIT --D3=-DFUNNEL_ATOMIC|$GL"  # exact SPLIT + atomic compaction
   echo "g1|--funnel --D1=-DFUNNEL_KBREAK=1 --D2=-DFUNNEL_EXACTSPLIT --D3=-DFUNNEL_ATOMIC|$GL"
+  echo "h|--funnel --D1=-DFUNNEL_LOCALCOPY --D2=-DFUNNEL_EXACTSPLIT --D3=-DFUNNEL_ATOMIC|$GL"
 }
 
 run() {

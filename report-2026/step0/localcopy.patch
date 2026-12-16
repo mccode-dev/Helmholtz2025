@@ -1,0 +1,56 @@
+--- a/mccode/src/cogen.c.in
++++ b/mccode/src/cogen.c.in
+@@ -2292,6 +2292,15 @@
+   coutf("      srandom(_hash(_hash(seed) + cloop*gpu_innerloop + pidx)); // _particle->state usage built into srandom macro");
+   coutf("    }");
+   cout( "");
++
++  // FUNNEL_LOCALCOPY experiment: hold each ray in a thread-local copy during a kernel, as the default loop does
++  coutf("#ifdef FUNNEL_LOCALCOPY");
++  coutf("#define FUNNEL_RAY_IN  _class_particle _particle_local = particles[pidx]; _class_particle* _particle = &_particle_local;");
++  coutf("#define FUNNEL_RAY_OUT particles[pidx] = _particle_local;");
++  coutf("#else");
++  coutf("#define FUNNEL_RAY_IN  _class_particle* _particle = &particles[pidx];");
++  coutf("#define FUNNEL_RAY_OUT");
++  coutf("#endif");
+ 
+   // iterate batch through the component list
+   cout("    // iterate components");
+@@ -2311,6 +2320,7 @@
+     }
+ 
+     if (!first && ((comp->cpuonly != cpuonly_last) || comp->split)) { // Terminate loop if we are shifting between processing units
++      coutf("      FUNNEL_RAY_OUT");
+       coutf("    }");
+       if (comp->split) {
+         char *exp=exp_tostring(comp->split);
+@@ -2354,7 +2364,7 @@
+ 	coutf("    #endif");
+       }
+       coutf("    for (unsigned long pidx=0 ; pidx < livebatchsize ; pidx++) {");
+-      coutf("      _class_particle* _particle = &particles[pidx];");
++      coutf("      FUNNEL_RAY_IN");
+       coutf("      _class_particle _particle_save;");
+     }
+     coutf("");
+@@ -2411,10 +2421,11 @@
+     coutf("      }");
+     if (!comp->cpuonly) { // kernel-break experiment, inert unless -DFUNNEL_KBREAK=N
+       coutf("#if defined(FUNNEL_KBREAK) && (%i %% FUNNEL_KBREAK) == 0", comp->index);
++      coutf("      FUNNEL_RAY_OUT");
+       coutf("    }");
+       coutf("    #pragma acc parallel loop present(particles[0:livebatchsize])");
+       coutf("    for (unsigned long pidx=0 ; pidx < livebatchsize ; pidx++) {");
+-      coutf("      _class_particle* _particle = &particles[pidx];");
++      coutf("      FUNNEL_RAY_IN");
+       coutf("      _class_particle _particle_save;");
+       coutf("#endif");
+     }
+@@ -2422,6 +2433,7 @@
+     cpuonly_last = comp->cpuonly;
+   } /* end while comp list (case) */
+   coutf("");
++  coutf("      FUNNEL_RAY_OUT");
+   coutf("    }");
+   list_iterate_end(liter);
+   coutf("#ifdef FUNNEL_EXACTSPLIT");

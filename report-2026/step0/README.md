@@ -14,6 +14,7 @@ ncount, and the wall time is recorded.
 | e, e1 | as c and d1, + `-DFUNNEL_ATOMIC` | `GL` | atomic-capture compaction at SPLIT |
 | f, f1 | as c and d1, + `-DFUNNEL_EXACTSPLIT` | `GL` | exact `SPLIT N`, in rounds ([../FUNNEL-SPLIT.md](../FUNNEL-SPLIT.md)) |
 | g, g1 | as f and f1, + `-DFUNNEL_ATOMIC` | `GL` | exact `SPLIT N` with atomic compaction |
+| h | as g, + `-DFUNNEL_LOCALCOPY` | `GL` | each kernel holds its ray in a thread-local copy |
 
 The instruments are ILL_H22, PSI_DMC, Test_SX (all six `%Test` cases), Tomography, mini, templateNMX and BNL_H8.
 
@@ -63,6 +64,18 @@ WORK=$PWD/step0-work-reservoir ./step0.sh summary
 Expect about 40 minutes. To check that the backport was used, `grep -c hkl_search_select` on a generated `.c` file
 should give more than 0. On macOS arm64 CPU, the backport agreed with the library component on Test_SX over 8 seeds:
 0.4σ with `order=0` and 0.0σ with `order=1`, with equal error bars and equal run time.
+
+**The ray-state round trip (mode h).** The default loop traces each ray in a thread-local copy (`particleN` in the
+generated `raytrace_all`), which the compiler can keep in registers. Every FUNNEL kernel instead works through a
+pointer into the global buffer, `&particles[pidx]`, so each access to the ray's state is a global memory access.
+[`localcopy.patch`](localcopy.patch), `-DFUNNEL_LOCALCOPY`, copies the ray into a local at the start of each FUNNEL
+kernel and writes it back at the end. On CPU it gives identical results to g. Mode h is g with it; there is no h1,
+because mcrun takes at most three `--D` defines. It changes the code generator, so setup has to rebuild: pull, unload
+NVHPC, run `./step0.sh setup`, then load NVHPC. Then, about 30 minutes for all instruments:
+```bash
+MODES="h" REPS=1 ./step0.sh run && ./step0.sh summary
+```
+Compare h with g, at the same batch size of 1e6.
 
 ## Procedure
 
