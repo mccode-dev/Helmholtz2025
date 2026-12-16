@@ -171,10 +171,53 @@ in a different order every run: each copy's seed comes from its own ray, not fro
   no breaks at all.
 - **Launch size alone (b) is not the fix.** It doubles ILL_H22's speed but slows down PSI_DMC, BNL_H8, templateNMX
   and Test_SX 1–3.
-- **Single_crystal is slow in the batched loop, for reasons unrelated to compaction or kernel size.** Test_SX
+- **Single_crystal is slow in the batched loop, for reasons unrelated to compaction or kernel size** (followed up in
+  [Single_crystal in the batched loop](#single_crystal-in-the-batched-loop)). Test_SX
   `order=0` stays 3–3.6× slower than mode a in every FUNNEL mode, and templateNMX 1.45× slower. Test_SX
   `order=1` breaks even with g at `SPLITS` 5 and 10. Not yet understood.
 - **Very short runs** (Tomography, mini, under 1.3 s in mode a) show only FUNNEL's fixed cost of about 2 s.
+
+## Single_crystal in the batched loop
+
+Round 2 left Single_crystal slow in every FUNNEL mode: Test_SX `order=0` 3–3.6× and templateNMX 1.45× slower than mode
+a. Two follow-up tests on the same GH200 checked two suspects. Their raw data is in
+[results-gh200/reservoir/](results-gh200/reservoir/) and [results-gh200/gl1e7/](results-gh200/gl1e7/).
+
+**1. The per-thread reflection list.** These runs use the reservoir-draw Single_crystal from
+`single-crystal-reservoir-selection` ([`reservoir/`](reservoir/Single_crystal.comp)), batches of 1e6. Time with the
+library component → with the reservoir component:
+
+| Case | a | c | e | g |
+|---|---|---|---|---|
+| templateNMX | 261.7 → 233.6 s | 381.7 → 319.9 s | 379.7 → 317.5 s | – → 317.7 s |
+| Test_SX 1 (`order=0`, `SPLITS=1`) | 3.88 → 4.00 s | 13.64 → 13.33 s | 11.57 → 11.09 s | 11.83 → 11.35 s |
+| Test_SX 3 (`order=0`, `SPLITS=10`) | 29.37 → 29.07 s | | | 104.7 → 100.9 s |
+| Test_SX 4–6 (`order=1`) | about equal | about equal | about equal | ±20 %, both ways |
+
+The reservoir draw saves 11–16 % on templateNMX in every loop, and about 3 % on Test_SX. It isn't what makes the
+batched loop slow.
+
+**2. Batch size.** These runs use the library component, with batches of 1e7 instead of 1e6:
+
+| Case | a | b 1e6 → **1e7** | c 1e6 → **1e7** | g 1e6 → **1e7** |
+|---|---|---|---|---|
+| Test_SX 1 (`order=0`, `SPLITS=1`) | 3.9–4.1 s | 10.4 → **5.1 s** | 13.6 → **9.2 s** | 11.8 → **7.3 s** |
+| Test_SX 2 (`SPLITS=5`) | 15.2–15.3 s | 28.8 → **18.2 s** | | 53.0 → **28.2 s** |
+| Test_SX 3 (`SPLITS=10`) | 29.4 s | 51.7 → **34.6 s** | | 104.7 → **54.5 s** |
+| Test_SX 4–6 (`order=1`) | 1.2–5.2 s | 0.9–4.8 → 1.2–5.2 s | 3.7 → 4.1–4.7 s | 2.2–4.6 → 2.2–5.2 s |
+| templateNMX | 261.7–262.0 s | 370.2 → **287.1 s** | 381.7 → **372.1 s** | – → **369.0 s** |
+
+**What it shows:**
+- **Batches of 1e6 are too small for Single_crystal.** Each batch waits for its slowest rays: with `order=0`, some
+  scatter many times inside the crystal. In one large launch, the GPU fills idle multiprocessors with new rays while
+  those finish. At 1e7, the default loop in batches (b) comes within 10–25 % of mode a on both instruments.
+- **FUNNEL still has an extra cost with Single_crystal.** At 1e7, Test_SX `order=0` in g is still 1.8× slower than
+  mode a, and templateNMX in c and g 1.4× slower, almost unchanged from 1e6. Compaction, kernel size and batch size
+  don't explain this. A plausible cause, not yet checked: in FUNNEL every component reads and writes each ray's full
+  state through the buffer in memory, while mode a keeps it in registers for the whole instrument.
+- **The best batch size depends on the instrument.** Test_SX `order=1` is as fast or faster with 1e6, and FUNNEL's
+  fixed cost grows with the buffer. A buffer mode needs an adaptive or per-instrument batch size, not a single
+  default.
 
 ## Checks
 

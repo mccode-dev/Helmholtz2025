@@ -226,6 +226,14 @@ left out of f and g; e gave no gain there.
 - **Single_crystal stays slow in the batched loop**: Test_SX `order=0` is 3–3.6× slower than mode a and templateNMX
   1.45× slower, in every FUNNEL mode. Neither compaction nor kernel size explains it.
 
+**Follow-up on Single_crystal** ([step0/](step0/README.md#single_crystal-in-the-batched-loop)):
+- **The reservoir draw** from the `single-crystal-reservoir-selection` branch removes the per-thread reflection list.
+  It saves 11–16 % on templateNMX in every loop, but isn't the cause.
+- **Batches of 1e7 instead of 1e6** halve the slowdown with `order=0`: the default loop in batches comes within
+  10–25 % of mode a, and g on Test_SX goes from 3.5× to 1.8× slower. Small batches wait for their slowest,
+  many-times-scattered rays.
+- **FUNNEL keeps an extra cost**: 1.4× on templateNMX, almost unchanged at 1e7. Not yet explained.
+
 ## What worked and what didn't
 
 | Idea | Where | Evidence | Verdict |
@@ -283,14 +291,16 @@ per-ray identity with the default loop are required. Not decided.
 ## Open questions
 
 - Which build REF was. Re-measuring in step 1 makes this moot.
-- Why Single_crystal is slow in the batched loop: Test_SX `order=0` is 3–3.6× slower than mode a and templateNMX
-  1.45× slower, whatever the compaction or kernel size. Test_SX `order=1` breaks even, so the multiple-scattering path
-  is the first suspect.
+- Why FUNNEL is still 1.4–1.8× slower than mode a with Single_crystal, even with batches of 1e7. Compaction, kernel
+  size and the reflection list are ruled out. One suspect is the ray state making a round trip through memory for
+  every component, instead of staying in registers.
 - Why one kernel per component costs 12–19 % on SPLIT instruments.
 - Why ILL_H22 at d10 is slower than with no kernel breaks. Register pressure or spills in 10-component kernels is a
   guess; `-gpu=ptxinfo` would show it.
 - A default batch size for buffer modes. `gpu_innerloop` defaults to INT_MAX, which is far too large to allocate for
-  FUNNEL or MULTIKERNEL; the hackathon used 1e6.
+  FUNNEL or MULTIKERNEL; the hackathon used 1e6. Step 0 shows that the best size depends on the instrument: 1e7 halves
+  Single_crystal's `order=0` slowdown, while `order=1` is as fast or faster at 1e6. So it should be adaptive or set per
+  instrument.
 - Launch overhead for large SPLIT counts. SPLIT 100 means 100 host iterations, each launching the region's kernels
   plus 3 small ones. If that dominates, merge the *begin* and *next* kernels into the region's first and last
   kernels.
