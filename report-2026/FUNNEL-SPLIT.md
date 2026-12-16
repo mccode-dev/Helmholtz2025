@@ -1,7 +1,7 @@
 # Exact `SPLIT N` in FUNNEL: investigation
 
 *December 2026. Line numbers are for McCode `main` at `8fdd1c191`. A prototype of option B exists as
-[`step0/split.patch`](step0/split.patch), `-DFUNNEL_EXACTSPLIT`; it has been checked on CPU only.*
+[`step0/split.patch`](step0/split.patch), `-DFUNNEL_EXACTSPLIT`; it has been checked on CPU and measured on GH200.*
 
 ## What FUNNEL does at a SPLIT today
 
@@ -130,10 +130,20 @@ The FOM in step 0 uses the reported ERR. For modes with the same SPLIT semantics
 in a ratio. For FUNNEL's old SPLIT it doesn't, so the step-0 FOM for c and d on SPLIT instruments is too optimistic.
 Measured by scatter, BNL_H8's "1.6×" for FUNNEL is about 0.5×.
 
-## How to validate on GPU
+## Checked on GPU
 
-- Run step 0 modes f and f1 (see [step0/](step0/README.md)) next to a, on all instruments.
-- The detector event count N should match mode a within statistics, and the monitor values should agree within error
-  bars.
-- The three Test_SX `SPLITS` cases must differ again, as they do in mode a.
-- Only then does f's run time compare fairly with mode a, and FOM ratios become meaningful.
+GH200, step 0 round 2 ([step0/](step0/README.md#result-gh200-december-2026)), 1e9 rays (1e8 for Test_SX), seed 1000:
+
+| Instrument | Mode a: N | Exact SPLIT (f, g): N | Intensity, g against a | Speedup f | **Speedup g (+ atomic compaction)** |
+|---|---|---|---|---:|---:|
+| PSI_DMC | 1.947e8 | 1.947e8 | +0.4σ | 1.84× | **2.72×** |
+| BNL_H8 | 2.560e7 | 2.559e7 | −1.2σ | 0.58× | **6.79×** |
+| Test_SX `SPLITS` 1 / 5 / 10 | 1.0e8 / 5.0e8 / 1.0e9 | same | 0.0 / −0.5 / −1.1σ | 0.27–0.28× | 0.28–0.33× |
+| Test_SX `order=1`, `SPLITS` 1 / 5 / 10 | 1.0e8 / 5.0e8 / 1.0e9 | same | 0.0σ | 0.30–0.76× | 0.54–1.13× |
+
+- **Statistics:** exact SPLIT reproduces mode a's event counts, and the three `SPLITS` cases differ again.
+- **Order independence:** f, f1, g and g1 give identical values per case. Each copy's seed comes from its own ray,
+  so the order that atomic compaction leaves behind doesn't matter.
+- **Compaction cost:** with the old compaction once per round, f is slower than mode a on BNL_H8. Atomic compaction
+  (g) makes exact SPLIT pay off.
+- **Test_SX `order=0`** stays slow in every FUNNEL mode. That is Single_crystal in the batched loop, not SPLIT.

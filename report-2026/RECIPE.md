@@ -45,6 +45,16 @@ A ready-to-run script for these runs is in [step0/](step0/README.md). Its `kbrea
 - SPLIT must be exact and fully parallel. FUNNEL's `sort_absorb_last` is the likely reason Test_SX is 3.5× slower
   under FUNNEL even at `SPLITS=1`.
 
+**Round 2 (exact SPLIT and atomic compaction in FUNNEL, [step0/](step0/README.md#result-gh200-december-2026)):**
+- **Atomic compaction confirmed as the main FUNNEL cost on SPLIT instruments.**
+- **Exact `SPLIT N` with atomic compaction is fair and fast:** 6.8× on BNL_H8 and 2.7× on PSI_DMC, with mode a's
+  statistics. Exact SPLIT alone, with the old compaction, is slower than mode a on BNL_H8.
+- **One kernel per component** helps ILL_H22 (no SPLIT), but costs 12–19 % on SPLIT instruments. N = 1 is still the
+  right value where kernel breaks are used, but they shouldn't be the default for every instrument.
+- **This changes the plan's premise.** Every fair gain so far comes from FUNNEL plus small, define-gated changes, none
+  of which needs JUMP. Improving FUNNEL may make the MULTIKERNEL loop below unnecessary, unless JUMP support or per-ray
+  identity with the default loop are required. Not decided.
+
 ## 1. Why the design keeps every feature
 
 The function `raytrace()` written by `cogen_raytrace()` (`cogen.c.in:1864`; its shape is documented in the comment

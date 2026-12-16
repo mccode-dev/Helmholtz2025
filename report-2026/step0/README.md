@@ -103,48 +103,64 @@ Judge f against a by FOM and event count N, not by time against c.
 
 ## Result: GH200, December 2026
 
-Run on a GH200 480GB with NVHPC 26.1, McCode `8fdd1c191` + `kbreak.patch`, `SCALE=1 REPS=3`, seed 1000. The raw data
-is in [results-gh200/](results-gh200/): `results.csv` (all 216 runs), `fom.csv` (best rep per case and mode) and
-`gpu.txt`.
+Run on a GH200 480GB with NVHPC 26.1, McCode `8fdd1c191` plus the patches in this folder, seed 1000, in two rounds:
+- **Round 1:** modes a–d, `SCALE=1 REPS=3`.
+- **Round 2:** modes e, f and g, `REPS=1`, with a new rep of c as a control. The control reproduced round 1 within
+  0.5 %. templateNMX was left out of f and g: its only SPLIT is `SPLIT REPS` with `REPS=1`.
 
-**Time alone is the wrong measure when an instrument has SPLITs.** FUNNEL's SPLIT doesn't honour `SPLIT N`: it fills
-the batch buffer with copies of the surviving rays. So the number of events reaching a detector, and the statistics,
-differ from mode a. `./step0.sh summary` therefore also reports FOM = (I/ERR)² / t for each case's `%Test` monitor.
-For runs with the same statistics, FOM and time give the same ratio.
+Raw data is in [results-gh200/](results-gh200/): `results.csv` (every run), `fom.csv` (best rep per case and mode)
+and `gpu.txt`.
 
-FOM against mode a, best of 3 reps:
+**Measure.** `./step0.sh summary` reports FOM = (I/ERR)² / t for each case's `%Test` monitor, against mode a. Time
+alone misleads on SPLIT instruments, because today's FUNNEL SPLIT (modes c, d, e) doesn't honour `SPLIT N`. It fills
+the buffer with copies instead, so the event count and statistics differ from mode a. Exact SPLIT (modes f and g)
+reproduces mode a's statistics, so for f and g the FOM ratio equals the time ratio.
 
-| Instrument | a (s) | b | c FUNNEL | d1 | d3 | d10 | Note |
-|---|---:|---:|---:|---:|---:|---:|---|
-| ILL_H22 | 219.7 | 1.96 | 3.27 | **5.27** | 4.54 | 2.83 | no SPLIT: same statistics in every mode |
-| PSI_DMC | 264.7 | 0.82 | **0.10** | 0.10 | 0.10 | 0.10 | c runs 3.6× faster, but N drops from 1.95e8 to 5.3e6 |
-| BNL_H8 | 99.2 | 0.69 | 1.60 | 1.55 | 1.57 | 1.59 | same time as a; FUNNEL's SPLIT gives N 3.9e7 vs 2.6e7 |
-| Test_SX 1–3 (`SPLITS` 1/5/10) | 3.9–29.4 | 0.37–0.57 | 0.19–0.40 | = c | = c | = c | FUNNEL ignores `SPLITS`: identical output for all three |
-| Test_SX 4–6 (`order=1`) | 1.2–5.2 | 1.08–1.28 | 0.14–0.32 | = c | = c | = c | |
-| templateNMX | 261.7 | 0.71 | 0.69 | 0.69 | 0.69 | 0.69 | |
-| Tomography | 1.25 | 0.74 | 0.66 | 0.59 | 0.65 | 0.66 | too short: FUNNEL costs ~2 s per run |
-| mini | 0.49 | 0.96 | 0.19 | 0.16 | 0.18 | 0.19 | too short |
+**Caveat on c, d and e with SPLIT.** With SPLIT, the reported ERR underestimates the real run-to-run scatter, because
+copies of one ray are correlated. It does so equally in modes a, f and g, but more with FUNNEL's own SPLIT (see
+[../FUNNEL-SPLIT.md](../FUNNEL-SPLIT.md#checked-on-cpu)). So the FOM of c, d and e on SPLIT instruments is too
+optimistic: by about 0.45× on BNL_H8, from CPU seed scans. The g result confirms this. Round 1 had BNL_H8's FUNNEL at
+1.6× FOM; corrected it is about 0.7×. Mode e's 15.8× corrects to about 7×, and g measures a fair 6.8×.
+
+FOM against mode a. For f and g this equals the speedup.
+
+| Instrument | a (s) | b | c FUNNEL | d1 | d3 | d10 | e (c + atomic) | e1 | f (exact SPLIT) | f1 | **g (exact + atomic)** | g1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ILL_H22 (no SPLIT) | 219.7 | 1.96 | 3.27 | **5.27** | 4.54 | 2.83 | 3.22 | 5.25 | 3.26 | 5.25 | 3.22 | 5.25 |
+| PSI_DMC | 264.7 | 0.82 | 0.10* | 0.10* | 0.10* | 0.10* | 0.44* | 0.47* | 1.84 | 1.67 | **2.72** | 2.39 |
+| BNL_H8 | 99.2 | 0.69 | 1.60* | 1.55* | 1.57* | 1.59* | 15.8* | 12.7* | 0.58 | 0.57 | **6.79** | 5.51 |
+| Test_SX 1–3 (`SPLITS` 1/5/10) | 3.9–29.4 | 0.37–0.57 | 0.19–0.40* | = c | = c | = c | 0.23–0.48* | = e | 0.19–0.61 | = f | 0.20–0.63 | = g |
+| Test_SX 4–6 (`order=1`) | 1.2–5.2 | 1.08–1.28 | 0.14–0.32* | = c | = c | = c | 0.37–0.82* | 0.35–0.79* | 0.30–0.76 | 0.29–0.68 | 0.54–1.13 | 0.67–0.96 |
+| templateNMX (`SPLIT 1`) | 261.7 | 0.71 | 0.69 | 0.69 | 0.69 | 0.69 | 0.69 | 0.69 | – | – | – | – |
+| Tomography | 1.25 | 0.74 | 0.66 | 0.59 | 0.65 | 0.66 | 0.60 | 0.54 | 0.60 | 0.54 | 0.60 | 0.54 |
+| mini | 0.49 | 0.96 | 0.19 | 0.16 | 0.18 | 0.19 | 0.17 | 0.16 | 0.18 | 0.16 | 0.18 | 0.16 |
+
+\* FUNNEL's own SPLIT: the statistics differ from mode a, and the FOM is too optimistic (see the caveat above).
+
+**Exact SPLIT is correct on GPU.** For every SPLIT case, f and g reproduce mode a's detector event count to four
+digits, and the intensity within 1.2σ. f and g give identical values, even though atomic compaction leaves the rays
+in a different order every run: each copy's seed comes from its own ray, not from its slot in the buffer.
 
 **Reading it:**
-- **Launch size alone (b) is not the fix.** It doubles the speed of ILL_H22, but slows down PSI_DMC, BNL_H8,
-  templateNMX and Test_SX 1–3. No single `gpu_innerloop` default helps everywhere.
-- **Kernel size pays off on long instruments with cheap components.** On ILL_H22 (108 components, mostly guide
-  segments), one kernel per component (d1) gives 1.6× over FUNNEL and 5.3× over a. The trend isn't monotonic:
-  d10 is slower than one kernel (c), so where the breaks fall interacts with nvc's code generation. One kernel per
-  component is the best rule measured.
-- **FUNNEL's apparent gains on SPLIT instruments come from its different SPLIT.** On PSI_DMC it is 3.6× faster
-  but 10× worse in FOM. Test_SX is slower even at `SPLITS=1`, where no splitting happens: `sort_absorb_last` runs
-  at every SPLIT with only 1024 device threads (`mccode-r.c:5130`; likely cause, not profiled).
-- **Instruments dominated by one expensive sample** (templateNMX, PSI_DMC, Test_SX) gain nothing from batching or
-  from kernel breaks.
-
-By the decision rule in [RECIPE.md](../RECIPE.md#0-before-writing-any-code-measure), d beats b and c, so MULTIKERNEL
-is worth building, but for long instruments rather than as a general speedup. Its exact `SPLIT N` keeps the
-statistics identical to mode a, which is what makes its time comparisons valid.
+- **Atomic compaction is the biggest single fix.** Today's `sort_absorb_last` uses 1024 threads, each working through
+  about 1000 rays one at a time. It took about 90 % of FUNNEL's time on BNL_H8 and 80 % on PSI_DMC. One thread per
+  ray with `#pragma acc atomic capture` removes that: from f to g, BNL_H8 goes from 0.58× to 6.8×, PSI_DMC from
+  1.8× to 2.7×.
+- **Exact SPLIT plus atomic compaction (g) gives the first fair speedups on SPLIT instruments**: 6.8× on BNL_H8
+  and 2.7× on PSI_DMC, with mode a's statistics.
+- **One kernel per component pays off only on long instruments without SPLIT.** ILL_H22 gains 1.6× over plain
+  FUNNEL (5.3× over a). On PSI_DMC and BNL_H8 it costs 12–19 % (g1 against g), and d10 on ILL_H22 is slower than
+  no breaks at all.
+- **Launch size alone (b) is not the fix.** It doubles ILL_H22's speed but slows down PSI_DMC, BNL_H8, templateNMX
+  and Test_SX 1–3.
+- **Single_crystal is slow in the batched loop, for reasons unrelated to compaction or kernel size.** Test_SX
+  `order=0` stays 3–3.6× slower than mode a in every FUNNEL mode, and templateNMX 1.45× slower. Test_SX
+  `order=1` breaks even with g at `SPLITS` 5 and 10. Not yet understood.
+- **Very short runs** (Tomography, mini, under 1.3 s in mode a) show only FUNNEL's fixed cost of about 2 s.
 
 ## Checks
 
 - On macOS arm64 CPU (clang), PSI_DMC and Test_SX (`SPLITS=5`) gave identical results, on every monitor line, for
   FUNNEL, FUNNEL + `FUNNEL_KBREAK=3` and FUNNEL + `FUNNEL_KBREAK=1`.
-- On the GH200 run above, all FUNNEL modes (c, d1, d3, d10) gave identical monitor values per case, so the kernel
-  breaks don't change results. ILL_H22, templateNMX, Tomography and mini gave identical values in every mode.
+- On the GH200 runs above, c, d1, d3 and d10 gave identical monitor values per case, so the kernel breaks don't
+  change results. f, f1, g and g1 did too. ILL_H22, templateNMX, Tomography and mini gave identical values in every mode.

@@ -16,8 +16,11 @@ The [recipe](#recipe-a-third-trace-loop--dmultikerneln) below brings the idea ba
 That loop keeps JUMP, GROUP, WHEN and SPLIT, and is designed to give each ray the same result as the default loop.
 
 **Re-measured in December 2026** ([step 0](#step-0-re-measured-on-gh200-december-2026)) on today's code, comparing
-statistical efficiency rather than time alone. One kernel per component gives **5.3× on ILL_H22**. The hackathon's
-PSI_DMC 3.61× is most likely an artefact of splitting less: today's FUNNEL reproduces that time ratio on PSI_DMC,
+statistical efficiency rather than time alone. Fair speedups over the default loop, with the same statistics:
+- **ILL_H22, 5.3×:** FUNNEL with one kernel per component.
+- **BNL_H8, 6.8×, and PSI_DMC, 2.7×:** FUNNEL with exact `SPLIT N` and atomic compaction, both prototyped as patches.
+
+The hackathon's PSI_DMC 3.61× is most likely an artefact of splitting less: today's FUNNEL reproduces that time ratio,
 while being 10× worse in statistics per second.
 
 | | |
@@ -25,7 +28,7 @@ while being 10× worse in statistics per second.
 | Prototype branches | 8, with 118 unique non-merge commits |
 | Best case, 2025 table | PSI_DMC 3.61× on GH200, time only |
 | Worst case, 2025 table | Test_SX cases 1–3, 0.32× |
-| Best case, re-measured 2026 | ILL_H22 5.3×, one kernel per component, same statistics |
+| Best cases, re-measured 2026 | BNL_H8 6.8× (exact SPLIT + atomic compaction), ILL_H22 5.3× (kernel per component); same statistics |
 | On `main` today | none of it |
 
 Contents: [Timeline](#timeline) · [Branches](#what-each-branch-holds) · [The results build](#the-results-build) ·
@@ -155,21 +158,29 @@ below).
 ## Step 0: re-measured on GH200, December 2026
 
 The recipe's step 0 separates the three changes on today's code (McCode `8fdd1c191`, NVHPC 26.1, GH200 480GB). It
-uses the hackathon's six instruments plus BNL_H8, all `%Test` cases, the same ncount and seed, and best of 3 reps.
-Script, patch and raw data: [step0/](step0/README.md).
+uses the hackathon's six instruments plus BNL_H8, all `%Test` cases, and the same ncount and seed. Round 1 (modes
+a–d) took the best of 3 reps. Round 2 (e–g) tested two prototypes that came out of round 1. Script, patches and raw
+data: [step0/](step0/README.md).
 
 The measure is FOM = (I/ERR)² / t on each case's `%Test` monitor, against mode a. Time alone misleads with SPLIT:
-FUNNEL fills its buffer at a SPLIT instead of applying `SPLIT N`, so it delivers different statistics.
+today's FUNNEL fills its buffer at a SPLIT instead of applying `SPLIT N`, so it delivers different statistics.
+
+### Round 1: launch size and kernel size
 
 | Instrument | b: default, batches of 1e6 | c: FUNNEL | d1: FUNNEL, kernel per component | d3 | d10 |
 |---|---:|---:|---:|---:|---:|
 | ILL_H22 (no SPLIT) | 1.96 | 3.27 | **5.27** | 4.54 | 2.83 |
-| PSI_DMC | 0.82 | 0.10 | 0.10 | 0.10 | 0.10 |
-| BNL_H8 | 0.69 | 1.60 | 1.55 | 1.57 | 1.59 |
-| Test_SX 1–3 | 0.37–0.57 | 0.19–0.40 | = c | = c | = c |
-| Test_SX 4–6 (`order=1`) | 1.08–1.28 | 0.14–0.32 | = c | = c | = c |
+| PSI_DMC | 0.82 | 0.10* | 0.10* | 0.10* | 0.10* |
+| BNL_H8 | 0.69 | 1.60* (≈0.7) | 1.55* | 1.57* | 1.59* |
+| Test_SX 1–3 | 0.37–0.57 | 0.19–0.40* | = c | = c | = c |
+| Test_SX 4–6 (`order=1`) | 1.08–1.28 | 0.14–0.32* | = c | = c | = c |
 | templateNMX | 0.71 | 0.69 | 0.69 | 0.69 | 0.69 |
 | Tomography, mini (runs ≤1.3 s) | 0.74–0.96 | 0.19–0.66 | 0.16–0.59 | 0.18–0.65 | 0.19–0.66 |
+
+\* FUNNEL's own SPLIT. Its statistics differ from mode a's, and the FOM is too optimistic: with SPLIT, the reported
+ERR underestimates the real run-to-run scatter, and more so with FUNNEL's SPLIT than with the default loop's (see
+[FUNNEL-SPLIT.md](FUNNEL-SPLIT.md#checked-on-cpu)). This report first gave BNL_H8's FUNNEL as 1.6×; corrected by
+the scatter measured in CPU seed scans, it is about 0.7×.
 
 **What it shows:**
 - **Mode a reproduces the 2025 REF** on ILL_H22: 220 s against 228 s.
@@ -182,6 +193,38 @@ FUNNEL fills its buffer at a SPLIT instead of applying `SPLIT N`, so it delivers
   Test_SX ratios. This can't be proven, because the 2025 REF build is unknown.
 - **Instruments dominated by one expensive sample** (templateNMX, PSI_DMC, Test_SX) gain nothing from batching or
   from kernel breaks.
+
+### Round 2: compaction and exact SPLIT
+
+Round 1 left FUNNEL with two problems on SPLIT instruments: wrong statistics, and a slow compaction (`sort_absorb_last`,
+1024 threads each working through about 1000 rays one at a time). Two define-gated patches address them:
+- `-DFUNNEL_ATOMIC` compacts with one thread per ray and `#pragma acc atomic capture`.
+- `-DFUNNEL_EXACTSPLIT` makes exactly N copies of weight `p/N` at each SPLIT, in host-side rounds that fit the buffer
+  ([FUNNEL-SPLIT.md](FUNNEL-SPLIT.md)).
+
+| Instrument | c: FUNNEL | e: + atomic | f: + exact SPLIT | **g: + exact SPLIT + atomic** | g1: g + kernel per component |
+|---|---:|---:|---:|---:|---:|
+| ILL_H22 (no SPLIT) | 3.27 | 3.22 | 3.26 | 3.22 | **5.25** |
+| PSI_DMC | 0.10* | 0.44* | 1.84 | **2.72** | 2.39 |
+| BNL_H8 | 1.60* (≈0.7) | 15.8* (≈7) | 0.58 | **6.79** | 5.51 |
+| Test_SX 1–3 (`order=0`) | 0.19–0.40* | 0.23–0.48* | 0.19–0.61 | 0.20–0.63 | 0.20–0.63 |
+| Test_SX 4–6 (`order=1`) | 0.14–0.32* | 0.37–0.82* | 0.30–0.76 | 0.54–1.13 | 0.67–0.96 |
+
+FOM against mode a. Unstarred values have mode a's statistics, so they equal the speedup. templateNMX (`SPLIT 1`) was
+left out of f and g; e gave no gain there.
+
+**What it shows:**
+- **Exact SPLIT is correct on GPU.** f and g reproduce mode a's detector event counts to four digits and its
+  intensities within 1.2σ. They also give identical values to each other, so the result doesn't depend on the ray
+  order that atomic compaction leaves behind.
+- **The old compaction dominated FUNNEL on SPLIT instruments**: about 90 % of the time on BNL_H8 and 80 % on PSI_DMC.
+  Atomic compaction removes it.
+- **Together, exact SPLIT and atomic compaction give the first fair speedups on SPLIT instruments**: 6.8× on BNL_H8
+  and 2.7× on PSI_DMC.
+- **One kernel per component helps only without SPLIT.** It costs 12–19 % on PSI_DMC and BNL_H8, while ILL_H22 gains
+  1.6×.
+- **Single_crystal stays slow in the batched loop**: Test_SX `order=0` is 3–3.6× slower than mode a and templateNMX
+  1.45× slower, in every FUNNEL mode. Neither compaction nor kernel size explains it.
 
 ## What worked and what didn't
 
@@ -199,18 +242,20 @@ FUNNEL fills its buffer at a SPLIT instead of applying `SPLIT N`, so it delivers
 | Count random calls per component | post-count | PSI_DMC: only the source draws random numbers | Diagnostic |
 
 The diagnosis was solid: the monolithic `raytrace()` kernel is limited by register pressure. The 2025 result could not
-tell whether the gain came from smaller launches or from smaller kernels. Step 0 settles it: smaller kernels, and on
-long instruments only.
+tell whether the gain came from smaller launches or from smaller kernels. Step 0 settles it:
+- smaller kernels pay off on long instruments without SPLIT;
+- on SPLIT instruments, a fast compaction and an exact `SPLIT N` matter instead.
 
 ## Recipe: a third TRACE loop, `-DMULTIKERNEL=N`
 
 The full porting guide is in **[RECIPE.md](RECIPE.md)**.
 
 Follow-ups since step 0:
-- [FUNNEL-SPLIT.md](FUNNEL-SPLIT.md) investigates how FUNNEL could honour `SPLIT N` exactly.
+- [FUNNEL-SPLIT.md](FUNNEL-SPLIT.md) designs exact `SPLIT N` for FUNNEL. A prototype (`split.patch`) is measured in
+  step 0's round 2.
+- [step0/atomic.patch](step0/atomic.patch) replaces FUNNEL's compaction with an atomic one, also measured in round 2.
 - [RECIPE.md §6](RECIPE.md#6-draft-idea-double-buffered-work-queue) records a **DRAFT** idea: a double-buffered work
   queue as the batched loop.
-- The `atomic.patch` experiment in [step0/](step0/README.md) tests atomic compaction in FUNNEL.
 
 Today `cogen_raytrace()` writes `raytrace()` and `raytrace_all()` for the default mode, and `cogen_rt_funnel()` writes
 `raytrace_all_funnel()` for `-DFUNNEL`. The third mode reuses the default mode's per-component blocks exactly as they
@@ -226,16 +271,22 @@ NOACC components and `--trace` all keep working.
 | `-DFUNNEL` | batch of rays in a buffer; kernels split at SPLIT and at CPU/GPU changes; SPLIT compacts and duplicates | JUMP ignored; GROUP differs; SPLIT changes statistics |
 | `-DMULTIKERNEL=N` | batch of rays in a buffer; pass loop and SPLIT loops on the host; a kernel every N components and at each SPLIT | all, with the same per-ray result as default (to be verified) |
 
-Step 0 of the recipe measured first, and points to MULTIKERNEL with one kernel per component as the default. Its
-target is long instruments with many cheap components. Its exact `SPLIT N` keeps the statistics identical to the
-default loop, so it can be judged by time alone.
+**Where step 0 points.** All the fair gains measured so far came from FUNNEL plus three small, define-gated changes:
+- atomic compaction;
+- exact `SPLIT N`;
+- optionally one kernel per component, for long instruments without SPLIT.
+
+None of these needs JUMP, which only one McStas example uses, and the default loop stays as the fallback. That makes
+"improve FUNNEL" a shorter path than a new MULTIKERNEL loop. MULTIKERNEL remains the option if JUMP support or
+per-ray identity with the default loop are required. Not decided.
 
 ## Open questions
 
 - Which build REF was. Re-measuring in step 1 makes this moot.
-- Why FUNNEL is 3.5× slower on Test_SX even at `SPLITS=1`, where nothing is split. The likely cause is
-  `sort_absorb_last` (`mccode-r.c:5130`), which compacts the 1e6-ray buffer at every SPLIT using only 1024 device
-  threads. This hasn't been profiled.
+- Why Single_crystal is slow in the batched loop: Test_SX `order=0` is 3–3.6× slower than mode a and templateNMX
+  1.45× slower, whatever the compaction or kernel size. Test_SX `order=1` breaks even, so the multiple-scattering path
+  is the first suspect.
+- Why one kernel per component costs 12–19 % on SPLIT instruments.
 - Why ILL_H22 at d10 is slower than with no kernel breaks. Register pressure or spills in 10-component kernels is a
   guess; `-gpu=ptxinfo` would show it.
 - A default batch size for buffer modes. `gpu_innerloop` defaults to INT_MAX, which is far too large to allocate for
