@@ -51,9 +51,12 @@ A ready-to-run script for these runs is in [step0/](step0/README.md). Its `kbrea
   statistics. Exact SPLIT alone, with the old compaction, is slower than mode a on BNL_H8.
 - **One kernel per component** helps ILL_H22 (no SPLIT), but costs 12–19 % on SPLIT instruments. N = 1 is still the
   right value where kernel breaks are used, but they shouldn't be the default for every instrument.
-- **This changes the plan's premise.** Every fair gain so far comes from FUNNEL plus small, define-gated changes, none
-  of which needs JUMP. Improving FUNNEL may make the MULTIKERNEL loop below unnecessary, unless JUMP support or per-ray
-  identity with the default loop are required. Not decided.
+- **A thread-local ray copy** in each FUNNEL kernel, as the default loop holds the ray, takes exact SPLIT with atomic
+  compaction to 8.9× on BNL_H8 and 3.05× on PSI_DMC (step 0 mode h). It is nowhere slower.
+- **This changes the plan's premise.** Every fair gain so far comes from FUNNEL plus small changes, none of which
+  needs JUMP. The McCode branch [`funnel-atomic-compaction`](https://github.com/mccode-dev/McCode/tree/funnel-atomic-compaction) has
+  them all. Improving FUNNEL may make the MULTIKERNEL loop below unnecessary, unless JUMP support or per-ray identity
+  with the default loop are required. Not decided.
 
 ## 1. Why the design keeps every feature
 

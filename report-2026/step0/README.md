@@ -226,15 +226,33 @@ batched loop slow.
   those finish. At 1e7, the default loop in batches (b) comes within 10–25 % of mode a on both instruments.
 - **FUNNEL still has an extra cost with Single_crystal.** At 1e7, Test_SX `order=0` in g is still 1.8× slower than
   mode a, and templateNMX in c and g 1.4× slower, almost unchanged from 1e6. Compaction, kernel size and batch size
-  don't explain this. A plausible cause, not yet checked: in FUNNEL every component reads and writes each ray's full
-  state through the buffer in memory, while mode a keeps it in registers for the whole instrument.
+  don't explain this, and neither does the ray-state round trip (test 3).
 - **The best batch size depends on the instrument.** Test_SX `order=1` is as fast or faster with 1e6, and FUNNEL's
   fixed cost grows with the buffer. A buffer mode needs an adaptive or per-instrument batch size, not a single
   default.
+
+**3. The ray-state round trip (mode h).** Mode g with each ray held in a thread-local copy during a kernel, batches of
+1e6. Results are identical to g in every case.
+
+| Instrument | g | **h** | Change | h against mode a (FOM) |
+|---|---:|---:|---:|---:|
+| BNL_H8 | 14.6 s | **11.1 s** | −24 % | **8.92** (g: 6.79) |
+| PSI_DMC | 97.5 s | **86.7 s** | −11 % | **3.05** (g: 2.72) |
+| ILL_H22 (no SPLIT) | 68.2 s | 68.9 s | +1 % | 3.19 |
+| Test_SX 1–3 (`order=0`) | 11.8 / 53.0 / 104.7 s | 11.3 / 50.7 / 100.2 s | −2 to −5 % | 0.21–0.65 |
+| Test_SX 4–6 (`order=1`) | 2.20 / 3.00 / 4.63 s | 1.57 / 2.87 / 4.53 s | −29 / −4 / −2 % | 0.75 / 1.07 / 1.15 |
+| templateNMX (against c) | 381.7 s | 372.0 s | −2.5 % | 0.70 |
+| mini | 2.72 s | 2.14 s | −21 % | 0.23 |
+| Tomography | 2.07 s | 2.04 s | −1 % | 0.61 |
+
+- **The local copy is a clear gain on SPLIT instruments** and is nowhere slower. With it, BNL_H8 runs 8.9× faster
+  than mode a, and PSI_DMC 3.05×, with the same statistics.
+- **It isn't the Single_crystal cost:** 2–5 % with `order=0`, 2.5 % on templateNMX.
+- **Not tested with kernel breaks.** mcrun's three `--D` defines left no room for an h1.
 
 ## Checks
 
 - On macOS arm64 CPU (clang), PSI_DMC and Test_SX (`SPLITS=5`) gave identical results, on every monitor line, for
   FUNNEL, FUNNEL + `FUNNEL_KBREAK=3` and FUNNEL + `FUNNEL_KBREAK=1`.
 - On the GH200 runs above, c, d1, d3 and d10 gave identical monitor values per case, so the kernel breaks don't
-  change results. f, f1, g and g1 did too. ILL_H22, templateNMX, Tomography and mini gave identical values in every mode.
+  change results. f, f1, g, g1 and h did too. ILL_H22, templateNMX, Tomography and mini gave identical values in every mode.

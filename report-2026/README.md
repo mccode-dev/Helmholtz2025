@@ -18,7 +18,8 @@ That loop keeps JUMP, GROUP, WHEN and SPLIT, and is designed to give each ray th
 **Re-measured in December 2026** ([step 0](#step-0-re-measured-on-gh200-december-2026)) on today's code, comparing
 statistical efficiency rather than time alone. Fair speedups over the default loop, with the same statistics:
 - **ILL_H22, 5.3×:** FUNNEL with one kernel per component.
-- **BNL_H8, 6.8×, and PSI_DMC, 2.7×:** FUNNEL with exact `SPLIT N` and atomic compaction, both prototyped as patches.
+- **BNL_H8, 8.9×, and PSI_DMC, 3.05×:** FUNNEL with exact `SPLIT N`, atomic compaction and each ray in a thread-local
+  copy during a kernel, all prototyped as patches.
 
 The hackathon's PSI_DMC 3.61× is most likely an artefact of splitting less: today's FUNNEL reproduces that time ratio,
 while being 10× worse in statistics per second.
@@ -28,7 +29,7 @@ while being 10× worse in statistics per second.
 | Prototype branches | 8, with 118 unique non-merge commits |
 | Best case, 2025 table | PSI_DMC 3.61× on GH200, time only |
 | Worst case, 2025 table | Test_SX cases 1–3, 0.32× |
-| Best cases, re-measured 2026 | BNL_H8 6.8× (exact SPLIT + atomic compaction), ILL_H22 5.3× (kernel per component); same statistics |
+| Best cases, re-measured 2026 | BNL_H8 8.9× (exact SPLIT + atomic compaction + local ray copy), ILL_H22 5.3× (kernel per component); same statistics |
 | On `main` today | none of it |
 
 Contents: [Timeline](#timeline) · [Branches](#what-each-branch-holds) · [The results build](#the-results-build) ·
@@ -233,6 +234,8 @@ left out of f and g; e gave no gain there.
   10–25 % of mode a, and g on Test_SX goes from 3.5× to 1.8× slower. Small batches wait for their slowest,
   many-times-scattered rays.
 - **FUNNEL keeps an extra cost**: 1.4× on templateNMX, almost unchanged at 1e7. Not yet explained.
+- **Holding each ray in a thread-local copy** during a kernel, as the default loop does, saves only 2–5 % here. It is a
+  clear gain on SPLIT instruments instead: BNL_H8 −24 % (8.9× over mode a), PSI_DMC −11 % (3.05×), and nowhere slower.
 
 ## What worked and what didn't
 
@@ -279,21 +282,26 @@ NOACC components and `--trace` all keep working.
 | `-DFUNNEL` | batch of rays in a buffer; kernels split at SPLIT and at CPU/GPU changes; SPLIT compacts and duplicates | JUMP ignored; GROUP differs; SPLIT changes statistics |
 | `-DMULTIKERNEL=N` | batch of rays in a buffer; pass loop and SPLIT loops on the host; a kernel every N components and at each SPLIT | all, with the same per-ray result as default (to be verified) |
 
-**Where step 0 points.** All the fair gains measured so far came from FUNNEL plus three small, define-gated changes:
+**Where step 0 points.** All the fair gains measured so far came from FUNNEL plus four small changes:
 - atomic compaction;
 - exact `SPLIT N`;
+- each ray in a thread-local copy during a kernel;
 - optionally one kernel per component, for long instruments without SPLIT.
 
-None of these needs JUMP, which only one McStas example uses, and the default loop stays as the fallback. That makes
-"improve FUNNEL" a shorter path than a new MULTIKERNEL loop. MULTIKERNEL remains the option if JUMP support or
-per-ray identity with the default loop are required. Not decided.
+None of these needs JUMP, which only one McStas example uses, and the default loop stays as the fallback. The McCode
+branch [`funnel-atomic-compaction`](https://github.com/mccode-dev/McCode/tree/funnel-atomic-compaction) puts all four into FUNNEL, the first three without a define
+(CPU-checked, not yet run on GPU).
+
+There is also no sign that MULTIKERNEL would be faster. FUNNEL with exact SPLIT and one kernel per component (g1)
+already has its structure, and it gains only on long instruments without SPLIT. MULTIKERNEL would add JUMP support
+and per-ray identity with the default loop, not speed. That makes "improve FUNNEL" the shorter path. Not decided.
 
 ## Open questions
 
 - Which build REF was. Re-measuring in step 1 makes this moot.
 - Why FUNNEL is still 1.4–1.8× slower than mode a with Single_crystal, even with batches of 1e7. Compaction, kernel
-  size and the reflection list are ruled out. One suspect is the ray state making a round trip through memory for
-  every component, instead of staying in registers.
+  size, the reflection list and the ray-state round trip are ruled out.
+- How the thread-local ray copy combines with one kernel per component.
 - Why one kernel per component costs 12–19 % on SPLIT instruments.
 - Why ILL_H22 at d10 is slower than with no kernel breaks. Register pressure or spills in 10-component kernels is a
   guess; `-gpu=ptxinfo` would show it.
