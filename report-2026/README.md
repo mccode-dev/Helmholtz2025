@@ -206,6 +206,12 @@ long instruments only.
 
 The full porting guide is in **[RECIPE.md](RECIPE.md)**.
 
+Follow-ups since step 0:
+- [FUNNEL-SPLIT.md](FUNNEL-SPLIT.md) investigates how FUNNEL could honour `SPLIT N` exactly.
+- [RECIPE.md §6](RECIPE.md#6-draft-idea-double-buffered-work-queue) records a **DRAFT** idea: a double-buffered work
+  queue as the batched loop.
+- The `atomic.patch` experiment in [step0/](step0/README.md) tests atomic compaction in FUNNEL.
+
 Today `cogen_raytrace()` writes `raytrace()` and `raytrace_all()` for the default mode, and `cogen_rt_funnel()` writes
 `raytrace_all_funnel()` for `-DFUNNEL`. The third mode reuses the default mode's per-component blocks exactly as they
 are generated. It moves the per-ray `while(!ABSORBED)` pass loop and each SPLIT loop out to the host, keeping the SPLIT

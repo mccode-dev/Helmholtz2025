@@ -1,0 +1,34 @@
+--- a/common/lib/share/mccode-r.c
++++ b/common/lib/share/mccode-r.c
+@@ -5131,6 +5131,23 @@
+   #define SAL_THREADS 1024 // num parallel sections
+   if (multiplier != NULL) *multiplier = -1; // set default out value for multiplier
+   if (len<SAL_THREADS) return sort_absorb_last_serial(particles, len);
++#ifdef FUNNEL_ATOMIC
++  // experiment: compact live particles with an atomic counter, one thread per
++  // particle. Their order in the buffer is no longer deterministic.
++  long accumlen = 0;
++  #pragma acc parallel loop present(particles[0:buffer_len], pbuffer[0:buffer_len]) copy(accumlen)
++  for (long i = 0; i < len; i++) {
++    if (!particles[i]._absorbed) {
++      long k;
++      #pragma acc atomic capture
++      k = accumlen++;
++      pbuffer[k] = particles[i];
++    }
++  }
++  #pragma acc parallel loop present(particles[0:buffer_len], pbuffer[0:buffer_len])
++  for (long k = 0; k < accumlen; k++)
++    particles[k] = pbuffer[k];
++#else
+   long newlen = 0;
+   long los[SAL_THREADS]; // target array startidxs
+   long lens[SAL_THREADS]; // target array sublens
+@@ -5196,6 +5213,7 @@
+       particles[k] = pbuffer[j];
+     }
+   }
++#endif
+   //for (int ii=0;ii<accumlen;ii++) printf("%ld ", (psorted[ii]->_absorbed));
+ 
+   // return (no SPLIT, or nothing left to split)

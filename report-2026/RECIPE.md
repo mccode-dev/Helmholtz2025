@@ -267,3 +267,51 @@ gives one every 3 components. So N is chosen at C compile time, with no new code
   - If SPLIT launch overhead dominates, fold *begin* into the region's first kernel and *next* into its last.
 - **Out of scope:** the struct-of-arrays layout, FUNNEL's compaction, and the replica/importance-splitting variants.
   See the README for the reasons.
+
+## 6. DRAFT idea: double-buffered work queue
+
+> **DRAFT, not decided.** An alternative to the host-side pass and SPLIT loops of sections 2–3, raised in
+> December 2026 after step 0. It is recorded here for discussion and has no prototype yet.
+
+**Idea.** Two device buffers of rays: an *active* buffer being traced, and a *next* buffer collecting work for the
+following pass.
+- An ABSORBED ray frees its slot in the active buffer.
+- A SPLIT queues the parent's copies for the next buffer.
+- A JUMP queues the ray for the next buffer.
+- When a pass over the active buffer ends, the buffers swap.
+- Tracing loops until `ncount` rays have been generated and both buffers are empty.
+
+GPU path tracers know the pattern as "wavefront" or "work-queue" tracing.
+
+**One pass:**
+1. Fill the active buffer: carried-over work first, then fresh source rays into the remaining free slots. A fresh
+   ray gets `_uid` from a generation counter, so its seed doesn't depend on scheduling.
+2. Run one kernel per component k, each acting only on rays with `_index == k`, guarded as today. At a SPLIT, the
+   parent continues with weight `p/N` and the other copies are queued. A JUMP is queued with `_index` set to its
+   target.
+3. Swap the buffers. Stop when the generation counter has reached `ncount` and both buffers are empty.
+
+**Open points:**
+- **Refill timing.** Fresh rays enter at component 1, so free slots can only be refilled at the start of a pass.
+- **Copy explosion.** Nested SPLITs give N₁·N₂·… copies (580 per ray in PSI_DMC, 1000 in BNL_H8), which can overflow
+  the next buffer within one pass. Queue one record per SPLIT instead: the particle state at the SPLIT plus a counter
+  of copies still to make. The fill step turns records into copies as slots become free, carried work before fresh
+  rays. Memory is then bounded by the number of open records.
+- **RNG.** Today a SPLIT copy continues the random stream where the previous copy stopped (the `randbackup` save and
+  restore in the default SPLIT loop of `cogen_raytrace()`). A parallel queue can't reproduce that order, so each copy
+  needs its own seed at creation, e.g. a hash of `_uid`, the SPLIT component index and the copy number. A
+  commented-out `srandom(_hash(...))` in the same loop sketches this. The result is reproducible for any buffer size,
+  but not per-ray identical to the default loop: a numerical-behaviour change to flag and validate by FOM.
+- **JUMP.** A JUMP back can also stay in its slot with `_index` set to the target, since the next pass sweeps every
+  component again. JUMP ITERATE counters are per-ray locals today (`cogen.c.in:1900`) and would move into the
+  particle struct. Dropping JUMP from the batched modes is an option: only one McStas example uses it
+  (`Tests_grammar/Test_Jump_Iterate`; in McXtrace, SOLEIL), and the default loop stays as a fallback.
+- **Divergence.** After refills, rays in one pass sit at many different components, so each kernel skips more threads
+  than in step 0's d1. This is the main unknown.
+- **Queue append.** Use an atomic on the tail index (`#pragma acc atomic capture`) instead of a sort. The
+  `atomic.patch` experiment in [step0/](step0/README.md) tests this on today's FUNNEL compaction.
+
+**First test.** A prototype behind a define:
+- ILL_H22 against step 0's d1, to see whether refilling pays off without SPLIT;
+- PSI_DMC, BNL_H8 and Test_SX, judged by FOM against mode a;
+- `Test_Jump_Iterate`, for correctness, if JUMP stays in.

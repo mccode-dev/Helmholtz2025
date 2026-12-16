@@ -11,11 +11,28 @@ ncount, and the wall time is recorded.
 | b | default | `GL` (1e6) | launch size alone |
 | c | `--funnel` | `GL` | batching with today's kernels |
 | d1, d3, d10 | `--funnel` + `-DFUNNEL_KBREAK=N` | `GL` | a kernel every N components |
+| e, e1 | as c and d1, + `-DFUNNEL_ATOMIC` | `GL` | atomic-capture compaction at SPLIT |
 
 The instruments are ILL_H22, PSI_DMC, Test_SX (all six `%Test` cases), Tomography, mini, templateNMX and BNL_H8.
 
 [`kbreak.patch`](kbreak.patch) adds the mode-d kernel breaks to `cogen_rt_funnel()`. It does nothing unless
 `-DFUNNEL_KBREAK=N` is set, so modes a–c run today's code unchanged.
+
+[`atomic.patch`](atomic.patch) adds an experimental compaction to FUNNEL's `sort_absorb_last()` in `mccode-r.c`. With
+`-DFUNNEL_ATOMIC`, one thread per ray claims its target slot with `#pragma acc atomic capture`, instead of 1024
+threads each working through a block of rays. The order of rays after compaction, and so the random states that
+SPLIT copies inherit, is then no longer deterministic on GPU. On CPU, the atomic variant gave PSI_DMC and BNL_H8
+values within about 1σ of FUNNEL, and identical values on Test_SX.
+
+**Adding the atomic modes to an existing setup.** Pull, then with NVHPC unloaded rerun `./step0.sh setup`: it applies
+every `*.patch` not yet applied, and reuses the env. Then load NVHPC, and run the new modes plus mode c as a control.
+The run takes about 45 minutes:
+```bash
+MODES="c e e1" REPS=1 ./step0.sh run && ./step0.sh summary
+```
+Keep the same ncount (`SCALE=1`) and work folder: e and e1 then compare directly with the a, c and d1 results
+already in `results.csv`, and the c binary is reused. One rep is enough, because repeats of the long runs agreed
+within 1 %. The new c rep checks that the machine still runs as fast as on the first day.
 
 ## Procedure
 
